@@ -27,19 +27,19 @@ struct OverlayContent: View {
             ForEach(session.profile.skills) { skill in
                 let reading = session.reading(skill)
                 let color = Theme.colors[skill.key - 1]
-                let urgent = reading.running && reading.remaining <= 5
+                let urgent = reading.approaching
                 VStack(spacing: 2) {
                     Text(skill.name).font(.system(size: compact ? 10 : 12, weight: .medium)).lineLimit(1)
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(color)
                     Text(timeString(reading.seconds)).font(.system(size: compact ? 16 : 21, weight: .bold, design: .rounded))
-                        .monospacedDigit().foregroundStyle(color)
+                        .monospacedDigit().foregroundStyle(urgent ? Theme.urgency : Theme.text)
                 }
                 .frame(width: compact ? 47 : 62)
                 .padding(.vertical, compact ? 5 : 8)
                 .overlay(alignment: .leading) { Rectangle().fill(Theme.line).frame(width: 1).padding(.vertical, 6) }
                 .overlay {
                     if urgent {
-                        RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.amber, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.urgency, lineWidth: 1)
                             .padding(2).allowsHitTesting(false)
                     }
                 }

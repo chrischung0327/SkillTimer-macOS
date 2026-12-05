@@ -3,33 +3,38 @@ import AVFoundation
 @MainActor
 final class VoiceAlerts {
     private let voice = AVSpeechSynthesisVoice(language: "zh-TW") ?? AVSpeechSynthesisVoice(language: "zh-CN")
-    private let synth = AVSpeechSynthesizer()
-    private var queue = WarningQueue()
+    private let previewVoice = AVSpeechSynthesizer()
+    private var skillVoices: [UUID: AVSpeechSynthesizer] = [:]
 
     func tick(warnings: [SkillWarning], at time: TimeInterval) {
-        queue.add(warnings, at: time)
-        if !synth.isSpeaking, let alert = queue.next(at: time) {
-            speak(alert)
+        for warning in warnings where warning.deadline > time {
+            let synthesizer = skillVoices[warning.id] ?? AVSpeechSynthesizer()
+            skillVoices[warning.id] = synthesizer
+            if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+            speak(warning.name, using: synthesizer)
         }
     }
 
     func preview(_ name: String) {
-        stop()
-        speak("\(name)，五秒後。")
+        previewVoice.stopSpeaking(at: .immediate)
+        speak(name, using: previewVoice)
     }
 
-    func cancel(_ id: UUID) { queue.cancel(id) }
+    func cancel(_ id: UUID) {
+        skillVoices.removeValue(forKey: id)?.stopSpeaking(at: .immediate)
+    }
 
     func stop() {
-        queue.discard()
-        synth.stopSpeaking(at: .immediate)
+        previewVoice.stopSpeaking(at: .immediate)
+        for synthesizer in skillVoices.values { synthesizer.stopSpeaking(at: .immediate) }
+        skillVoices.removeAll()
     }
 
-    private func speak(_ text: String) {
-        let utterance = AVSpeechUtterance(string: text)
+    private func speak(_ name: String, using synthesizer: AVSpeechSynthesizer) {
+        let utterance = AVSpeechUtterance(string: "\(name)，五秒後。")
         utterance.voice = voice
-        utterance.rate = min(0.88, AVSpeechUtteranceMaximumSpeechRate)
+        utterance.rate = 0.59
         utterance.volume = 1
-        synth.speak(utterance)
+        synthesizer.speak(utterance)
     }
 }

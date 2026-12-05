@@ -135,22 +135,23 @@ private struct SkillCard: View {
     let stop: () -> Void
 
     private var color: Color { Theme.colors[skill.key - 1] }
-    private var urgent: Bool { reading.running && reading.remaining <= 5 }
+    private var urgent: Bool { reading.approaching }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack {
                 Text(skill.name).font(.system(size: 16, weight: .semibold)).lineLimit(1)
+                    .foregroundStyle(color)
                 Spacer(minLength: 4)
                 KeyTag(key: skill.key)
             }
             Text(timeString(reading.seconds))
                 .font(.system(size: 32, weight: .bold, design: .rounded))
-                .monospacedDigit().foregroundStyle(color)
+                .monospacedDigit().foregroundStyle(urgent ? Theme.urgency : Theme.text)
             GeometryReader { bounds in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.line)
-                    Capsule().fill(color)
+                    Capsule().fill(urgent ? Theme.urgency : Theme.muted)
                         .frame(width: bounds.size.width * reading.fraction)
                 }
             }
@@ -176,6 +177,6 @@ private struct SkillCard: View {
         .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(urgent ? Theme.amber.opacity(0.8) : Theme.line) }
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(urgent ? Theme.urgency.opacity(0.9) : Theme.line) }
     }
 }

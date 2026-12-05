@@ -19,7 +19,7 @@
 
 內建設定檔包含魅惑、白蛇、黑雷、反盾、活屍、小怪。可編輯技能名稱、時間、快捷鍵與模式，也可以匯入或匯出 JSON 設定檔。第一次啟動時會讀取舊版中符合這六個技能的設定檔，並在 `~/Library/Application Support/Skill Timer` 儲存本程式的設定。
 
-浮動視窗顯示秒數，語音只在技能到時前提醒一次。兩個技能幾乎同時到時，會合併成一句，例如「魅惑、白蛇，五秒後」。如果到時時間不同，先播報較早到的技能，下一則則依實際剩餘時間播報。剩不到一秒時會說「快到了」，已到時的提醒會略過。主視窗與浮動視窗的每組計時器使用相同的專屬顏色。進入最後 5 秒時，浮動視窗會加上琥珀色外框。
+每個技能各自在剩下 5 秒時播報一次，例如「魅惑，五秒後」。如果另一個技能在播報途中也到提醒時間，兩則語音會同時播放。技能名稱保留各自的顏色，秒數平時用白色，最後 5 秒轉紅。
 
 ## 編譯
 
@@ -34,3 +34,30 @@ open "build/Skill Timer.app"
 ## 致謝
 
 使用流程受到 **oo_jump** 與協作者 **巴哈_波菜菜菜** 的 [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus) 啟發。技能計時器使用獨立實作的 Swift 原始碼、新介面、系統圖示與系統語音。
+
+
+## English
+
+Skill Timer is a native Apple silicon Mac app for tracking boss skills while a game stays focused. Use the floating overlay to see each timer, and hear a short Taiwan Mandarin voice alert five seconds before the skill is due. If Skill Timer helps, star the repository on GitHub.
+
+### In-game controls
+
+- **F1–F6** start or restart the timers in the active profile.
+- **F7** pauses or resumes timers, **F8** toggles the overlay, and **F9** resets all timers.
+- Enable in-game hotkeys from the main window before switching to your game. macOS reserves these keys while enabled. If the top row controls media or brightness, hold Fn or use standard function keys.
+
+Drag the overlay by its handle or nudge its position in settings. Each skill name has its own matching color in the dashboard and overlay. Timer digits are white and turn red in the final five seconds. Each skill gets its own five-second announcement, and announcements can play at the same time.
+
+Edit each profile's skill names, durations, shortcuts, and modes, or import and export a profile as JSON. The app can load the matching six-skill profile from the earlier Mac port and stores its own settings in `~/Library/Application Support/Skill Timer`.
+
+### Build
+
+Requires Apple silicon, macOS 14 or later, and Xcode Command Line Tools. No third-party packages are required.
+
+```sh
+./test.sh
+./build.sh
+open "build/Skill Timer.app"
+```
+
+Inspired by [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus) by **oo_jump**, with contributions from **巴哈_波菜菜菜**.

@@ -9,6 +9,7 @@ enum Theme {
     static let muted = Color(red: 0.65, green: 0.74, blue: 0.82)
     static let accent = Color(red: 0.35, green: 0.90, blue: 0.77)
     static let amber = Color(red: 1.0, green: 0.77, blue: 0.43)
+    static let urgency = Color(red: 1.0, green: 0.37, blue: 0.40)
     static let colors: [Color] = [
         accent,
         Color(red: 0.41, green: 0.81, blue: 1.0),

@@ -51,13 +51,14 @@ struct TimerReading: Equatable {
     var running: Bool
     var completed: Bool
 
+    var approaching: Bool { running && remaining <= 5 }
+
     static func == (left: Self, right: Self) -> Bool {
         left.seconds == right.seconds && left.phase == right.phase &&
-        left.running == right.running && left.completed == right.completed
+        left.running == right.running && left.completed == right.completed &&
+        left.approaching == right.approaching
     }
 }
-
-let skillWarningMergeWindow: TimeInterval = 0.35
 
 struct SkillWarning {
     let id: UUID
@@ -85,20 +86,16 @@ struct TimerCore {
     }
 
     mutating func tick(_ skills: [Skill], at time: TimeInterval) -> [SkillWarning] {
-        let upcoming = skills.compactMap { skill -> (Skill, Int, TimeInterval)? in
-            guard skill.speaks, let run = runs[skill.id] else { return nil }
+        var warnings: [SkillWarning] = []
+        for skill in skills where skill.speaks {
+            guard let run = runs[skill.id] else { continue }
             let (reading, segment) = snapshot(skill, at: time)
-            guard reading.running, (4.4...(5 + skillWarningMergeWindow)).contains(reading.remaining),
-                  run.announcedPhase != segment else { return nil }
-            return (skill, segment, reading.remaining)
-        }
-        guard let next = upcoming.map({ $0.2 }).min(), next <= 5 else { return [] }
-        // Include skills with nearly the same deadline without delaying the first warning.
-        return upcoming.compactMap { skill, segment, remaining in
-            guard remaining <= 5 || remaining - next <= skillWarningMergeWindow else { return nil }
+            guard reading.approaching, reading.remaining >= 4.4,
+                  run.announcedPhase != segment else { continue }
             runs[skill.id]?.announcedPhase = segment
-            return SkillWarning(id: skill.id, name: skill.name, deadline: time + remaining)
+            warnings.append(SkillWarning(id: skill.id, name: skill.name, deadline: time + reading.remaining))
         }
+        return warnings
     }
 
     private func snapshot(_ skill: Skill, at time: TimeInterval) -> (reading: TimerReading, segment: Int) {
