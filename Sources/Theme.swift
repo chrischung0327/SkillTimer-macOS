@@ -9,7 +9,14 @@ enum Theme {
     static let muted = Color(red: 0.65, green: 0.74, blue: 0.82)
     static let accent = Color(red: 0.35, green: 0.90, blue: 0.77)
     static let amber = Color(red: 1.0, green: 0.77, blue: 0.43)
-    static let colors: [Color] = [accent, .cyan, .indigo, amber, .pink, .purple]
+    static let colors: [Color] = [
+        accent,
+        Color(red: 0.41, green: 0.81, blue: 1.0),
+        Color(red: 0.71, green: 0.63, blue: 1.0),
+        amber,
+        Color(red: 1.0, green: 0.56, blue: 0.69),
+        Color(red: 0.76, green: 0.91, blue: 0.48)
+    ]
 }
 
 func timeString(_ seconds: Int) -> String {

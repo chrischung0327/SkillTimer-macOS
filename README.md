@@ -1,29 +1,29 @@
-# Skill Timer
+# 技能計時器 · Skill Timer
 
-Skill Timer is an Apple silicon macOS app for tracking boss skills and other recurring events. Start a countdown from your game with a function key, track it on a compact floating overlay, and hear one spoken warning when the skill is five seconds away.
+為 Apple 晶片 Mac 製作的技能倒數工具。遊戲保持在前景時，可用快捷鍵啟動計時器，在浮動視窗查看倒數，並在技能即將施放前 5 秒聽到台灣華語提醒。
 
-If Skill Timer helps, star this repository on GitHub.
+如果這個工具對你有幫助，歡迎在 GitHub 點個 Star。
 
-## In-game controls
+## 遊戲快捷鍵
 
-- **F1–F6** start or restart the timers in your active profile.
-- **F7** pauses or resumes the timers.
-- **F8** toggles the floating overlay.
-- **F9** resets all timers.
+- **F1–F6**：開始或重新開始目前設定檔的計時器。
+- **F7**：暫停或繼續。
+- **F8**：顯示或隱藏浮動視窗。
+- **F9**：重設全部計時器。
 
-Select **Enable in-game keys** before switching to your game. macOS reserves these keys while the option is enabled. If your top row controls brightness or media, hold Fn or use standard function keys. The in-game shortcuts use the macOS hotkey registration API and require no Input Monitoring access.
+切換到遊戲前，先選擇「啟用遊戲快捷鍵」。啟用期間，F1–F9 由技能計時器使用。如果鍵盤最上排控制亮度或媒體，按住 Fn 或使用標準功能鍵。快捷鍵透過 macOS 原生註冊，無須開啟輸入監控。
 
-Drag the overlay by its handle or nudge it with the controls in **Overlay settings**. The overlay uses a nonactivating native panel so game focus stays where it is. For games that cover auxiliary windows in exclusive fullscreen, use windowed or borderless mode.
+拖曳浮動視窗左側的握把即可移動，也能在「浮動視窗設定」中逐點微調位置。浮動視窗不會搶走遊戲焦點。如果獨佔全螢幕的遊戲遮住浮動視窗，可切換成視窗或無邊框視窗模式。
 
-## Profiles and alerts
+## 設定檔與語音提醒
 
-The included profile has the six user-supplied skills 魅惑、白蛇、黑雷、反盾、活屍、小怪. Edit names, durations, shortcuts, and timer modes, or import and export a profile as JSON. A matching saved six-skill profile from the previous Mac port is read on first launch. Skill Timer stores its own preferences in `~/Library/Application Support/Skill Timer`.
+內建設定檔包含魅惑、白蛇、黑雷、反盾、活屍、小怪。可編輯技能名稱、時間、快捷鍵與模式，也可以匯入或匯出 JSON 設定檔。第一次啟動時會讀取舊版中符合這六個技能的設定檔，並在 `~/Library/Application Support/Skill Timer` 儲存本程式的設定。
 
-The overlay shows the numbers. The voice says the skill name and **五秒後** once, using an installed Mandarin voice. Skills due together can share one spoken warning. If a second warning is delayed by ongoing speech, it uses the actual seconds remaining. Stale warnings expire.
+浮動視窗顯示秒數，語音只在技能到時前提醒一次。兩個技能幾乎同時到時，會合併成一句，例如「魅惑、白蛇，五秒後」。如果到時時間不同，先播報較早到的技能，下一則則依實際剩餘時間播報。剩不到一秒時會說「快到了」，已到時的提醒會略過。主視窗與浮動視窗的每組計時器使用相同的專屬顏色。進入最後 5 秒時，浮動視窗會加上琥珀色外框。
 
-## Build
+## 編譯
 
-Requires Apple silicon, macOS 14 or later, and Xcode Command Line Tools. The app uses Swift, SwiftUI, AppKit, and AVFoundation. It has no third-party dependencies.
+需要 Apple 晶片、macOS 14 或更新版本，以及 Xcode 命令列工具。程式使用 Swift、SwiftUI、AppKit 和 AVFoundation，無第三方套件。
 
 ```sh
 ./test.sh
@@ -31,6 +31,6 @@ Requires Apple silicon, macOS 14 or later, and Xcode Command Line Tools. The app
 open "build/Skill Timer.app"
 ```
 
-## Credit
+## 致謝
 
-Inspired by the workflow in [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus) by **oo_jump**, with contributions from **巴哈_波菜菜菜**. Skill Timer is a separate implementation with original Swift source, a new interface, system icons, and system speech synthesis.
+使用流程受到 **oo_jump** 與協作者 **巴哈_波菜菜菜** 的 [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus) 啟發。技能計時器使用獨立實作的 Swift 原始碼、新介面、系統圖示與系統語音。

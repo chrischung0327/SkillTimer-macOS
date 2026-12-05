@@ -8,34 +8,34 @@ struct ProfileEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Edit profile").font(.system(size: 22, weight: .semibold))
-            TextField("Profile name", text: $draft.name)
+            Text("編輯設定檔").font(.system(size: 22, weight: .semibold))
+            TextField("設定檔名稱", text: $draft.name)
             ScrollView {
                 VStack(spacing: 9) {
                     ForEach($draft.skills) { $skill in
                         VStack(spacing: 6) {
                             HStack {
-                                TextField("Skill name", text: $skill.name).frame(minWidth: 140)
-                                Picker("Mode", selection: $skill.mode) {
+                                TextField("技能名稱", text: $skill.name).frame(minWidth: 140)
+                                Picker("計時模式", selection: $skill.mode) {
                                     ForEach(TimerMode.allCases) { Text($0.title).tag($0) }
                                 }.labelsHidden().frame(width: 115)
-                                Picker("Shortcut", selection: $skill.key) {
+                                Picker("快捷鍵", selection: $skill.key) {
                                     ForEach(1...6, id: \.self) { Text("F\($0)").tag($0) }
                                 }.labelsHidden().frame(width: 70)
                                 Button(role: .destructive) { draft.skills.removeAll { $0.id == skill.id } } label: {
-                                    Image(systemName: "minus.circle").accessibilityLabel("Remove \(skill.name)")
+                                    Image(systemName: "minus.circle").accessibilityLabel("移除「\(skill.name)」")
                                 }.buttonStyle(.plain).disabled(draft.skills.count == 1)
                             }
                             HStack(spacing: 10) {
-                                Text("Seconds")
-                                TextField("Seconds", value: $skill.seconds, format: .number).frame(width: 57)
+                                Text("秒數")
+                                TextField("秒數", value: $skill.seconds, format: .number).frame(width: 57)
                                 if skill.mode == .alternate {
-                                    Text("Phase 2")
-                                    TextField("Phase 2", value: $skill.secondPhase, format: .number).frame(width: 57)
+                                    Text("第二階段")
+                                    TextField("第二階段", value: $skill.secondPhase, format: .number).frame(width: 57)
                                 }
                                 Spacer()
-                                Toggle("Count up", isOn: $skill.countUp).toggleStyle(.checkbox)
-                                Toggle("Voice", isOn: $skill.speaks).toggleStyle(.checkbox)
+                                Toggle("正向計時", isOn: $skill.countUp).toggleStyle(.checkbox)
+                                Toggle("語音提醒", isOn: $skill.speaks).toggleStyle(.checkbox)
                             }.font(.system(size: 11)).foregroundStyle(Theme.muted)
                         }
                         .padding(9).background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
@@ -43,25 +43,25 @@ struct ProfileEditor: View {
                 }
             }
             HStack {
-                Button("Add timer") {
+                Button("新增計時器") {
                     let active = Set(draft.skills.map(\.key))
                     if let next = (1...6).first(where: { !active.contains($0) }) {
-                        draft.skills.append(Skill(name: "New skill", seconds: 60, key: next))
+                        draft.skills.append(Skill(name: "新技能", seconds: 60, key: next))
                     }
                 }.buttonStyle(CommandButton()).disabled(draft.skills.count >= 6)
                 if session.preferences.profiles.count > 1 {
-                    Button("Delete profile", role: .destructive) { confirmDelete = true }
+                    Button("刪除設定檔", role: .destructive) { confirmDelete = true }
                 }
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
-                Button("Save") { session.apply(draft); dismiss() }
+                Button("取消", role: .cancel) { dismiss() }
+                Button("儲存") { session.apply(draft); dismiss() }
                     .buttonStyle(CommandButton(prominent: true)).disabled(!Storage.valid(draft))
             }
         }
         .padding(22).frame(width: 550, height: 530)
         .background(Theme.surface).foregroundStyle(Theme.text)
-        .confirmationDialog("Delete \(draft.name)?", isPresented: $confirmDelete) {
-            Button("Delete profile", role: .destructive) { session.deleteProfile(); dismiss() }
+        .confirmationDialog("要刪除「\(draft.name)」嗎？", isPresented: $confirmDelete) {
+            Button("刪除設定檔", role: .destructive) { session.deleteProfile(); dismiss() }
         }
     }
 }
@@ -72,28 +72,28 @@ struct OverlaySettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Overlay settings").font(.system(size: 22, weight: .semibold))
-            Toggle("Compact size", isOn: Binding(get: { session.preferences.compact }, set: session.setCompact))
+            Text("浮動視窗設定").font(.system(size: 22, weight: .semibold))
+            Toggle("精簡大小", isOn: Binding(get: { session.preferences.compact }, set: session.setCompact))
                 .toggleStyle(.checkbox)
-            Text("Nudge position").font(.system(size: 12, weight: .semibold))
+            Text("微調位置").font(.system(size: 12, weight: .semibold))
             HStack {
-                nudge("arrow.left", x: -1, y: 0)
-                nudge("arrow.up", x: 0, y: -1)
-                nudge("arrow.down", x: 0, y: 1)
-                nudge("arrow.right", x: 1, y: 0)
-                Button("Reset position") { session.overlayReset?() }.buttonStyle(CommandButton())
+                nudge("arrow.left", label: "向左微調", x: -1, y: 0)
+                nudge("arrow.up", label: "向上微調", x: 0, y: -1)
+                nudge("arrow.down", label: "向下微調", x: 0, y: 1)
+                nudge("arrow.right", label: "向右微調", x: 1, y: 0)
+                Button("重設位置") { session.overlayReset?() }.buttonStyle(CommandButton())
             }
             HStack {
-                Button(session.overlayVisible ? "Hide overlay" : "Show overlay") { session.toggleOverlay() }
+                Button(session.overlayVisible ? "隱藏浮動視窗" : "顯示浮動視窗") { session.toggleOverlay() }
                 Spacer()
-                Button("Done") { dismiss() }.buttonStyle(CommandButton(prominent: true))
+                Button("完成") { dismiss() }.buttonStyle(CommandButton(prominent: true))
             }
         }.padding(22).frame(width: 360)
             .background(Theme.surface).foregroundStyle(Theme.text)
     }
 
-    private func nudge(_ icon: String, x: Int, y: Int) -> some View {
-        Button { session.overlayMove?(x, y) } label: { Image(systemName: icon).accessibilityLabel(icon) }
+    private func nudge(_ icon: String, label: String, x: Int, y: Int) -> some View {
+        Button { session.overlayMove?(x, y) } label: { Image(systemName: icon).accessibilityLabel(label) }
             .buttonStyle(CommandButton())
     }
 }

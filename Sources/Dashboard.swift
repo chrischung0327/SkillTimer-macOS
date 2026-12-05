@@ -13,9 +13,9 @@ struct Dashboard: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         HStack {
-                            Text("Skill timers").font(.system(size: 20, weight: .semibold))
+                            Text("技能倒數").font(.system(size: 20, weight: .semibold))
                             Spacer()
-                            Button { editing = true } label: { Label("Edit profile", systemImage: "slider.horizontal.3") }
+                            Button { editing = true } label: { Label("編輯設定檔", systemImage: "slider.horizontal.3") }
                                 .buttonStyle(CommandButton())
                         }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
@@ -39,9 +39,9 @@ struct Dashboard: View {
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $editing) { ProfileEditor(session: session, draft: session.profile) }
         .sheet(isPresented: $placement) { OverlaySettings(session: session) }
-        .alert("Skill Timer", isPresented: Binding(
+        .alert("技能計時器", isPresented: Binding(
             get: { session.notice != nil }, set: { if !$0 { session.notice = nil } }
-        )) { Button("OK", role: .cancel) {} } message: { Text(session.notice ?? "") }
+        )) { Button("好", role: .cancel) {} } message: { Text(session.notice ?? "") }
     }
 
     private var header: some View {
@@ -51,25 +51,25 @@ struct Dashboard: View {
                 .frame(width: 47, height: 47)
                 .background(Theme.accent.opacity(0.13), in: RoundedRectangle(cornerRadius: 13))
             VStack(alignment: .leading, spacing: 3) {
-                Text("Skill Timer").font(.system(size: 28, weight: .bold, design: .rounded))
-                Picker("Profile", selection: Binding(get: { session.preferences.selected }, set: session.select)) {
+                Text("技能計時器").font(.system(size: 28, weight: .bold, design: .rounded))
+                Picker("設定檔", selection: Binding(get: { session.preferences.selected }, set: session.select)) {
                     ForEach(session.preferences.profiles) { Text($0.name).tag($0.id) }
                 }.labelsHidden().frame(width: 145, alignment: .leading)
             }
             Spacer()
             Menu {
-                Button("New profile") { session.newProfile(); editing = true }
-                Button("Import JSON…") { session.importProfile() }
-                Button("Export JSON…") { session.exportProfile() }
+                Button("新增設定檔") { session.newProfile(); editing = true }
+                Button("匯入 JSON⋯") { session.importProfile() }
+                Button("匯出 JSON⋯") { session.exportProfile() }
             } label: {
-                Label("Profiles", systemImage: "folder")
+                Label("設定檔", systemImage: "folder")
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
             Button {
                 session.toggleOverlay()
             } label: {
-                Label(session.overlayVisible ? "Hide overlay" : "Show overlay",
+                Label(session.overlayVisible ? "隱藏浮動視窗" : "顯示浮動視窗",
                       systemImage: session.overlayVisible ? "rectangle.slash" : "rectangle.on.rectangle")
             }.buttonStyle(CommandButton(prominent: true))
         }
@@ -81,41 +81,41 @@ struct Dashboard: View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 7) {
                 Circle().fill(session.liveKeys ? Theme.accent : Theme.muted).frame(width: 6, height: 6)
-                Text(session.liveKeys ? "In-game keys active" : "In-game keys off").font(.system(size: 13, weight: .semibold))
+                Text(session.liveKeys ? "遊戲快捷鍵已啟用" : "遊戲快捷鍵未啟用").font(.system(size: 13, weight: .semibold))
             }
-            Button(session.liveKeys ? "Release hotkeys" : "Enable in-game keys") {
+            Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
-            Text("F1–F9 are reserved while enabled.")
+            Text("啟用期間，F1–F9 由本程式使用。")
                 .font(.system(size: 11)).foregroundStyle(Theme.muted)
             Divider().overlay(Theme.line)
             Button { session.togglePause() } label: {
                 HStack {
-                    Label(session.paused ? "Resume" : "Pause", systemImage: session.paused ? "play" : "pause")
+                    Label(session.paused ? "繼續" : "暫停", systemImage: session.paused ? "play" : "pause")
                     Spacer()
                     KeyTag(key: 7)
                 }
             }.buttonStyle(.plain)
             Button { session.toggleOverlay() } label: {
                 HStack {
-                    Label("Toggle overlay", systemImage: "rectangle.on.rectangle")
+                    Label("切換浮動視窗", systemImage: "rectangle.on.rectangle")
                     Spacer()
                     KeyTag(key: 8)
                 }
             }.buttonStyle(.plain)
             Button { session.reset() } label: {
                 HStack {
-                    Label("Reset all", systemImage: "arrow.counterclockwise")
+                    Label("重設全部", systemImage: "arrow.counterclockwise")
                     Spacer()
                     KeyTag(key: 9)
                 }
             }.buttonStyle(.plain)
             Divider().overlay(Theme.line)
-            Toggle("Five-second voice alert", isOn: Binding(get: { session.preferences.voice }, set: session.setVoice))
+            Toggle("提前 5 秒語音提醒", isOn: Binding(get: { session.preferences.voice }, set: session.setVoice))
                 .toggleStyle(.checkbox)
-            Button { session.previewVoice() } label: { Label("Preview voice", systemImage: "speaker.wave.2") }
+            Button { session.previewVoice() } label: { Label("試聽語音", systemImage: "speaker.wave.2") }
                 .buttonStyle(CommandButton())
-            Button { placement = true } label: { Label("Overlay settings", systemImage: "arrow.up.left.and.arrow.down.right") }
+            Button { placement = true } label: { Label("浮動視窗設定", systemImage: "arrow.up.left.and.arrow.down.right") }
                 .buttonStyle(CommandButton())
         }
         .font(.system(size: 12))
@@ -146,30 +146,30 @@ private struct SkillCard: View {
             }
             Text(timeString(reading.seconds))
                 .font(.system(size: 32, weight: .bold, design: .rounded))
-                .monospacedDigit().foregroundStyle(urgent ? Theme.amber : Theme.text)
+                .monospacedDigit().foregroundStyle(color)
             GeometryReader { bounds in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.line)
-                    Capsule().fill(urgent ? Theme.amber : color)
+                    Capsule().fill(color)
                         .frame(width: bounds.size.width * reading.fraction)
                 }
             }
             .frame(height: 3)
             .animation(.easeOut(duration: 0.24), value: reading.seconds)
             HStack(spacing: 5) {
-                Text(reading.completed ? "Done" : reading.running ? (paused ? "Paused" : "Running") : skill.mode.title)
+                Text(reading.completed ? "已結束" : reading.running ? (paused ? "已暫停" : "計時中") : skill.mode.title)
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.muted)
                 Spacer(minLength: 2)
                 if reading.running {
                     Button(action: stop) { Image(systemName: "stop.fill") }
-                        .buttonStyle(.plain).help("Stop \(skill.name)").accessibilityLabel("Stop \(skill.name)")
+                        .buttonStyle(.plain).help("停止「\(skill.name)」").accessibilityLabel("停止「\(skill.name)」")
                         .padding(.trailing, 4)
                 }
                 Button(action: start) { Image(systemName: reading.running ? "arrow.clockwise" : "play.fill") }
                     .buttonStyle(.plain).disabled(paused)
-                    .accessibilityLabel("Start \(skill.name)")
-                    .help(reading.running ? "Restart \(skill.name)" : "Start \(skill.name)")
+                    .accessibilityLabel("開始「\(skill.name)」")
+                    .help(reading.running ? "重新開始「\(skill.name)」" : "開始「\(skill.name)」")
                     .foregroundStyle(color)
             }
         }

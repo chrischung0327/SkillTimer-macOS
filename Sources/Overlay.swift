@@ -5,7 +5,7 @@ final class DragHandle: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
     override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
-    override func accessibilityLabel() -> String? { "Move overlay" }
+    override func accessibilityLabel() -> String? { "移動浮動視窗" }
 }
 
 struct DragControl: NSViewRepresentable {
@@ -26,15 +26,23 @@ struct OverlayContent: View {
                 .overlay(DragControl())
             ForEach(session.profile.skills) { skill in
                 let reading = session.reading(skill)
+                let color = Theme.colors[skill.key - 1]
+                let urgent = reading.running && reading.remaining <= 5
                 VStack(spacing: 2) {
                     Text(skill.name).font(.system(size: compact ? 10 : 12, weight: .medium)).lineLimit(1)
                         .foregroundStyle(Theme.muted)
                     Text(timeString(reading.seconds)).font(.system(size: compact ? 16 : 21, weight: .bold, design: .rounded))
-                        .monospacedDigit().foregroundStyle(reading.running && reading.remaining <= 5 ? Theme.amber : Theme.text)
+                        .monospacedDigit().foregroundStyle(color)
                 }
                 .frame(width: compact ? 47 : 62)
                 .padding(.vertical, compact ? 5 : 8)
                 .overlay(alignment: .leading) { Rectangle().fill(Theme.line).frame(width: 1).padding(.vertical, 6) }
+                .overlay {
+                    if urgent {
+                        RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.amber, lineWidth: 1)
+                            .padding(2).allowsHitTesting(false)
+                    }
+                }
             }
         }
         .background(Theme.surface.opacity(0.96), in: RoundedRectangle(cornerRadius: 12))

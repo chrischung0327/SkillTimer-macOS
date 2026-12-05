@@ -90,7 +90,7 @@ final class Session: ObservableObject {
 
     func setKeys(_ enabled: Bool) {
         if enabled, let conflict = keys.enable(action: { [weak self] in self?.handleKey($0) }) {
-            let detail = conflict == 0 ? "macOS rejected shortcut registration." : "F\(conflict) is already reserved by another app or shortcut."
+            let detail = conflict == 0 ? "macOS 無法註冊快捷鍵。" : "F\(conflict) 已被其他 App 或系統快捷鍵使用。"
             notice = detail
             liveKeys = false
         } else {
@@ -145,14 +145,14 @@ final class Session: ObservableObject {
     }
 
     func newProfile() {
-        let profile = Profile(name: "New profile", skills: [Skill(name: "New skill", seconds: 60, key: 1)])
+        let profile = Profile(name: "新設定檔", skills: [Skill(name: "新技能", seconds: 60, key: 1)])
         preferences.profiles.append(profile)
         select(profile.id)
     }
 
     func apply(_ profile: Profile) {
         guard Storage.valid(profile), let index = preferences.profiles.firstIndex(where: { $0.id == profile.id }) else {
-            notice = "Enter a name and valid durations, and give each timer a different function key."
+            notice = "請輸入名稱和有效的秒數，並為每個計時器設定不同的快捷鍵。"
             return
         }
         preferences.profiles[index] = profile
@@ -168,26 +168,30 @@ final class Session: ObservableObject {
 
     func importProfile() {
         let picker = NSOpenPanel()
+        picker.title = "匯入設定檔"
+        picker.prompt = "匯入"
         picker.allowedContentTypes = [.json]
         guard picker.runModal() == .OK, let url = picker.url else { return }
         do {
             let newProfile = try Storage.readProfile(Data(contentsOf: url))
             preferences.profiles.append(newProfile)
             select(newProfile.id)
-        } catch { notice = "This file could not be imported as a Skill Timer profile." }
+        } catch { notice = "無法將這個檔案匯入為技能計時器的設定檔。" }
     }
 
     func exportProfile() {
         let picker = NSSavePanel()
+        picker.title = "匯出設定檔"
+        picker.prompt = "匯出"
         picker.allowedContentTypes = [.json]
         picker.nameFieldStringValue = profile.name + ".json"
         guard picker.runModal() == .OK, let url = picker.url else { return }
         do { try JSONEncoder().encode(profile).write(to: url, options: .atomic) }
-        catch { notice = "The profile could not be exported." }
+        catch { notice = "無法匯出設定檔。" }
     }
 
     private func save() {
         do { try Storage.save(preferences) }
-        catch { notice = "Preferences could not be saved." }
+        catch { notice = "無法儲存設定。" }
     }
 }

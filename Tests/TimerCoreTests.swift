@@ -40,6 +40,30 @@ struct Tests {
         let copy = try Storage.readProfile(JSONEncoder().encode(profile))
         assert(copy.name == profile.name && copy.id != profile.id)
         assert(!Storage.valid(Profile(name: "Duplicates", skills: [skill, skill])))
-        print("Passed timer, warning, mode, repeat, stale alert and profile import checks.")
+        core.reset()
+        core.start(skill, at: 100)
+        core.start(once, at: 160.25)
+        let near = core.tick([skill, once], at: 185)
+        assert(near.map(\.name) == ["魅惑", "白蛇"], "near-simultaneous timers are announced together")
+        assert(core.tick([skill, once], at: 185.3).isEmpty)
+
+        let first = SkillWarning(id: skill.id, name: "魅惑", deadline: 305)
+        let simultaneous = SkillWarning(id: once.id, name: "白蛇", deadline: 305.25)
+        var queue = WarningQueue()
+        queue.add([first, simultaneous], at: 300)
+        assert(queue.next(at: 300) == "魅惑、白蛇，五秒後。")
+        assert(queue.next(at: 300) == nil)
+
+        let staggered = SkillWarning(id: once.id, name: "白蛇", deadline: 306)
+        queue.add([staggered, first], at: 301)
+        assert(queue.next(at: 301) == "魅惑，四秒後。")
+        assert(queue.next(at: 303) == "白蛇，三秒後。")
+
+        queue.add([first, staggered], at: 301)
+        queue.cancel(first.id)
+        assert(queue.next(at: 305.2) == "白蛇，快到了。")
+        queue.add([first], at: 302)
+        assert(queue.next(at: 306) == nil)
+        print("Passed timer, warning, mode, repeat, stale alert and profile import and overlapping voice checks.")
     }
 }

@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let dashboard = Dashboard(session: session)
         let controller = NSHostingController(rootView: dashboard)
         let window = NSWindow(contentViewController: controller)
-        window.title = "Skill Timer"
+        window.title = "技能計時器"
         window.setContentSize(NSSize(width: 930, height: 560))
         window.contentMinSize = NSSize(width: 820, height: 515)
         window.titlebarAppearsTransparent = true
@@ -47,12 +47,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak overlay] _ in DispatchQueue.main.async { overlay?.resize() } }
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "Skill Timer")
+        item.button?.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "技能計時器")
         let menu = NSMenu()
-        menu.addItem(makeItem("Open Skill Timer", action: #selector(openDashboard)))
-        menu.addItem(makeItem("Toggle floating overlay", action: #selector(toggleOverlay)))
+        menu.addItem(makeItem("開啟技能計時器", action: #selector(openDashboard)))
+        menu.addItem(makeItem("切換浮動視窗", action: #selector(toggleOverlay)))
         menu.addItem(.separator())
-        menu.addItem(makeItem("Quit Skill Timer", action: #selector(quit)))
+        menu.addItem(makeItem("結束技能計時器", action: #selector(quit)))
         item.menu = menu
         menuBar = item
         NSApplication.shared.mainMenu = applicationMenu()
@@ -85,13 +85,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let bar = NSMenu()
         let app = NSMenuItem()
         let items = NSMenu()
-        items.addItem(makeItem("Quit Skill Timer", action: #selector(quit), shortcut: "q"))
+        items.addItem(makeItem("結束技能計時器", action: #selector(quit), shortcut: "q"))
         app.submenu = items
         bar.addItem(app)
         let edit = NSMenuItem()
-        let editing = NSMenu(title: "Edit")
+        let editing = NSMenu(title: "編輯")
         for (title, action, key) in [
-            ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")
+            ("剪下", "cut:", "x"), ("複製", "copy:", "c"), ("貼上", "paste:", "v"), ("全選", "selectAll:", "a")
         ] { editing.addItem(withTitle: title, action: Selector(action), keyEquivalent: key) }
         edit.submenu = editing
         bar.addItem(edit)
