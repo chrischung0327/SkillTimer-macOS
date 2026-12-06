@@ -8,6 +8,8 @@
 
 ## 下載與安裝
 
+此分支記錄 1.4.2 的功能。下方的 GitHub Releases 連結目前提供公開版 1.2.0。要試用這個分支的版本，請參考「從原始碼編譯」。
+
 **[下載技能計時器（Apple 晶片 Mac）](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [查看版本資訊](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
 適用於搭載 Apple 晶片（M 系列）的 Mac，需要 macOS 14 或更新版本。
@@ -41,7 +43,7 @@
 
 - **技能快捷鍵** 開始或重跑目前設定檔的個別計時器。預設可用 F1–F9，也能自行指定單鍵。
 - **F10** 暫停或繼續計時。
-- **F11** 重設所有計時器並解除暫停。F11 被占用時改用 **F12**。
+- **F11** 重設所有計時器並解除暫停。F11 被占用時，若 **F12** 可用就會改用 F12。兩個鍵都被占用時，可以按主視窗的「重設全部」。
 
 啟用時，技能計時器會占用目前設定檔的技能快捷鍵、F10，以及可用的重設鍵。請避開遊戲或其他 App 正在使用的按鍵。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。如果 macOS 或其他 App 占用了某個快捷鍵，其他可用的按鍵仍會啟用。重設時會重新嘗試註冊先前無法使用的快捷鍵。使用主視窗按鈕顯示或隱藏浮動視窗。
 
@@ -77,6 +79,8 @@ Skill Timer is a native Mac app for tracking boss skills while you play. Start t
 
 ### Download and install
 
+This branch documents 1.4.2. The GitHub Releases link below currently provides the public 1.2.0 build. See “Build from source” to try the version on this branch.
+
 **[Download Skill Timer for Apple silicon](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [Release notes](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
 Requires an Apple silicon Mac and macOS 14 or later. Unzip the download and drag `Skill Timer.app` to Applications.
@@ -90,7 +94,7 @@ See the [screenshots above](#介面截圖) for the main window and floating over
 ### In-game controls
 
 - **Skill shortcuts** start or restart timers in the active profile. The defaults are F1–F9, and you can assign your own single keys.
-- **F10** pauses or resumes timers. **F11** resets all timers and clears pause. If F11 is occupied, use **F12**. Use the main window button to show or hide the overlay.
+- **F10** pauses or resumes timers. **F11** resets all timers and clears pause. If F11 is occupied, the app uses **F12** when available. If both keys are occupied, use Reset All in the main window. Use the main window button to show or hide the overlay.
 - Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer reserves the keys assigned in the current profile, F10, and the available reset key. Choose keys your game or other apps can spare. If the top row controls media or brightness, hold Fn or use standard function keys. A shortcut reserved by macOS or another app is skipped. Reset All retries shortcuts that could not be registered.
 
 Drag the overlay by its handle or nudge its position in settings. The dashboard and overlay sort skills by shortcut. To change a shortcut, open the profile editor, click a skill’s shortcut button, press one key, and save. Choosing a key assigned to another skill swaps the two assignments. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
@@ -114,3 +118,14 @@ Requires Apple silicon, macOS 14 or later, and Xcode Command Line Tools. No thir
 ./build.sh
 open "build/Skill Timer.app"
 ```
+
+## 開發紀錄 · Dev log
+
+| 版本 | 更新內容 |
+| --- | --- |
+| **1.4.2** | 將「重設全部」移到 F11。F11 被占用時，若 F12 可用就會用它重設。浮動視窗由主視窗按鈕切換。重設時會解除暫停，並重新嘗試註冊先前無法使用的快捷鍵。 |
+| **1.4.1** | 單一快捷鍵被占用時，其他可用的快捷鍵仍會保持啟用。主視窗會列出無法使用的按鍵。 |
+| **1.4.0** | 每個設定檔都能自訂技能的單鍵快捷鍵。若按鍵已分配給另一個技能，兩個技能會交換快捷鍵。 |
+| **1.3.1** | 主視窗和浮動視窗依快捷鍵排序。F1–F9 用於技能，F10–F12 保留給全域操作。 |
+| **1.3.0** | 每個設定檔的上限從六個計時器提高到九個，內建設定加入 75 秒的「聖盾」。 |
+| **1.2.0** | 首個 GitHub 公開下載版。加入繁中介面、提前 5 秒的台灣華語提醒、可同時播放的語音，以及最後 5 秒變紅的浮動倒數。 |
