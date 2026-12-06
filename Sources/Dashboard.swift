@@ -19,7 +19,7 @@ struct Dashboard: View {
                                 .buttonStyle(CommandButton())
                         }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
-                            ForEach(session.profile.skills) { skill in
+                            ForEach(session.profile.skillsByShortcut) { skill in
                                 SkillCard(skill: skill, reading: session.reading(skill), paused: session.paused) {
                                     session.start(skill)
                                 } stop: {
@@ -86,28 +86,28 @@ struct Dashboard: View {
             Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
-            Text("啟用期間，本程式會使用 F1–F9 與設定檔指定的外加快捷鍵。")
+            Text("啟用期間，本程式會使用 F1–F12。")
                 .font(.system(size: 11)).foregroundStyle(Theme.muted)
             Divider().overlay(Theme.line)
             Button { session.togglePause() } label: {
                 HStack {
                     Label(session.paused ? "繼續" : "暫停", systemImage: session.paused ? "play" : "pause")
                     Spacer()
-                    KeyTag(key: 7)
+                    KeyTag(key: 10)
                 }
             }.buttonStyle(.plain)
             Button { session.toggleOverlay() } label: {
                 HStack {
                     Label("切換浮動視窗", systemImage: "rectangle.on.rectangle")
                     Spacer()
-                    KeyTag(key: 8)
+                    KeyTag(key: 11)
                 }
             }.buttonStyle(.plain)
             Button { session.reset() } label: {
                 HStack {
                     Label("重設全部", systemImage: "arrow.counterclockwise")
                     Spacer()
-                    KeyTag(key: 9)
+                    KeyTag(key: 12)
                 }
             }.buttonStyle(.plain)
             Divider().overlay(Theme.line)

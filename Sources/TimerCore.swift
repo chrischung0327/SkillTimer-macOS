@@ -7,7 +7,7 @@ enum TimerMode: String, Codable, CaseIterable, Identifiable {
 }
 
 struct Skill: Codable, Identifiable, Equatable {
-    static let shortcutKeys = [1, 2, 3, 4, 5, 6, 10, 11, 12]
+    static let shortcutKeys = Array(1...9)
 
     var id = UUID()
     var name: String
@@ -28,13 +28,22 @@ struct Profile: Codable, Identifiable, Equatable {
         Skill.shortcutKeys.first { key in !skills.contains { $0.key == key } }
     }
 
-    var extendedKeys: Set<Int> { Set(skills.map(\.key).filter { $0 > 9 }) }
+    var skillsByShortcut: [Skill] { skills.sorted { $0.key < $1.key } }
+
+    mutating func assignShortcut(_ key: Int, to id: UUID) {
+        guard Skill.shortcutKeys.contains(key), let index = skills.firstIndex(where: { $0.id == id }),
+              skills[index].key != key else { return }
+        if let other = skills.firstIndex(where: { $0.key == key }) {
+            skills[other].key = skills[index].key
+        }
+        skills[index].key = key
+    }
 
     static let starter = Profile(name: "首領技能", skills: [
         Skill(name: "魅惑", seconds: 90, key: 1), Skill(name: "白蛇", seconds: 150, key: 2),
         Skill(name: "黑雷", seconds: 30, key: 3), Skill(name: "反盾", seconds: 110, key: 4),
         Skill(name: "活屍", seconds: 120, key: 5), Skill(name: "小怪", seconds: 185, key: 6),
-        Skill(name: "聖盾", seconds: 75, key: 10)
+        Skill(name: "聖盾", seconds: 75, key: 7)
     ])
 }
 

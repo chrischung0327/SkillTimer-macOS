@@ -5,12 +5,13 @@ enum Storage {
     static let file = library.appendingPathComponent("Skill Timer/preferences.json")
 
     static func load() -> Preferences {
-        if let data = try? Data(contentsOf: file), let preferences = try? JSONDecoder().decode(Preferences.self, from: data),
-           preferences.profiles.contains(where: { valid($0) }) {
-            var updated = preferences
-            updated.profiles = preferences.profiles.filter { valid($0) }
-            if !updated.profiles.contains(where: { $0.id == updated.selected }) { updated.selected = updated.profiles[0].id }
-            return updated
+        if let data = try? Data(contentsOf: file),
+           var preferences = try? JSONDecoder().decode(Preferences.self, from: data) {
+            preferences.profiles = preferences.profiles.map(remappingFormerShortcuts).filter(valid)
+            if let first = preferences.profiles.first {
+                if !preferences.profiles.contains(where: { $0.id == preferences.selected }) { preferences.selected = first.id }
+                return preferences
+            }
         }
         return legacyPreferences() ?? Preferences()
     }
@@ -21,8 +22,10 @@ enum Storage {
     }
 
     static func readProfile(_ data: Data) throws -> Profile {
-        if let decoded = try? JSONDecoder().decode(Profile.self, from: data), valid(decoded) {
-            return Profile(name: decoded.name, skills: decoded.skills.map {
+        if let decoded = try? JSONDecoder().decode(Profile.self, from: data) {
+            let profile = remappingFormerShortcuts(decoded)
+            guard valid(profile) else { throw CocoaError(.fileReadCorruptFile) }
+            return Profile(name: profile.name, skills: profile.skills.map {
                 var skill = $0
                 skill.id = UUID()
                 return skill
@@ -31,6 +34,14 @@ enum Storage {
         let json = try JSONSerialization.jsonObject(with: data)
         if let raw = json as? [String: Any], let profile = legacyProfile(raw) { return profile }
         throw CocoaError(.fileReadCorruptFile)
+    }
+
+    static func remappingFormerShortcuts(_ profile: Profile) -> Profile {
+        var updated = profile
+        for index in updated.skills.indices where (10...12).contains(updated.skills[index].key) {
+            updated.skills[index].key -= 3
+        }
+        return updated
     }
 
     static func valid(_ profile: Profile) -> Bool {
@@ -78,7 +89,7 @@ enum Storage {
                          mode: mode, countUp: timer["direction"] as? String == "countup",
                          key: key, speaks: sound?["file"] is String)
         }
-        let profile = Profile(name: name, skills: skills)
+        let profile = remappingFormerShortcuts(Profile(name: name, skills: skills))
         return skills.count == timers.count && valid(profile) ? profile : nil
     }
 }

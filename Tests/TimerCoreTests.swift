@@ -42,18 +42,27 @@ struct Tests {
         assert(!Storage.valid(Profile(name: "Duplicates", skills: [skill, skill])))
         var expanded = Profile.starter
         let shield = expanded.skills.removeLast()
-        assert(shield.name == "聖盾" && shield.seconds == 75 && shield.key == 10)
-        assert(Storage.valid(expanded) && expanded.nextSkillKey == 10)
-        expanded.skills.append(shield)
-        assert(expanded.extendedKeys == [10] && expanded.nextSkillKey == 11)
-        let expandedCopy = try Storage.readProfile(JSONEncoder().encode(expanded))
-        assert(expandedCopy.skills.last?.key == 10 && expandedCopy.skills.last?.seconds == 75)
-        for key in [11, 12] {
+        assert(shield.name == "聖盾" && shield.seconds == 75 && shield.key == 7)
+        assert(Storage.valid(expanded) && expanded.nextSkillKey == 7)
+        expanded.skills.insert(shield, at: 0)
+        assert(expanded.skillsByShortcut.map(\.key) == Array(1...7))
+        expanded.assignShortcut(1, to: shield.id)
+        assert(expanded.skillsByShortcut.first?.id == shield.id)
+        assert(expanded.skillsByShortcut.last?.name == "魅惑")
+        assert(Storage.valid(expanded) && expanded.nextSkillKey == 8)
+        for key in [8, 9] {
             expanded.skills.append(Skill(name: "技能", seconds: 60, key: key))
         }
         assert(Storage.valid(expanded) && expanded.nextSkillKey == nil)
-        expanded.skills[6].key = 7
-        assert(!Storage.valid(expanded), "F7–F9 remain reserved for app commands")
+        var formerProfile = expanded
+        for index in formerProfile.skills.indices where formerProfile.skills[index].key >= 7 {
+            formerProfile.skills[index].key += 3
+        }
+        assert(!Storage.valid(formerProfile), "F10–F12 remain reserved for app commands")
+        let imported = try Storage.readProfile(JSONEncoder().encode(formerProfile))
+        assert(imported.skillsByShortcut.map(\.key) == Array(1...9))
+        assert(imported.skillsByShortcut.map(\.name) == expanded.skillsByShortcut.map(\.name))
+        assert(Storage.remappingFormerShortcuts(formerProfile) == expanded)
 
         core.reset()
         core.start(skill, at: 100)

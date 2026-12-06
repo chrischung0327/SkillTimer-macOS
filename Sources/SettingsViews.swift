@@ -10,17 +10,23 @@ struct ProfileEditor: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("編輯設定檔").font(.system(size: 22, weight: .semibold))
             TextField("設定檔名稱", text: $draft.name)
+            Text("浮動視窗依 F1–F9 排列。選擇已使用的快捷鍵會交換兩個技能的位置。")
+                .font(.system(size: 11)).foregroundStyle(Theme.muted)
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(spacing: 9) {
                         ForEach($draft.skills) { $skill in
+                            let id = skill.id
                             VStack(spacing: 6) {
                                 HStack {
                                     TextField("技能名稱", text: $skill.name).frame(minWidth: 140)
                                     Picker("計時模式", selection: $skill.mode) {
                                         ForEach(TimerMode.allCases) { Text($0.title).tag($0) }
                                     }.labelsHidden().frame(width: 115)
-                                    Picker("快捷鍵", selection: $skill.key) {
+                                    Picker("快捷鍵", selection: Binding(
+                                            get: { skill.key },
+                                            set: { draft.assignShortcut($0, to: id) }
+                                        )) {
                                         ForEach(Skill.shortcutKeys, id: \.self) { Text("F\($0)").tag($0) }
                                     }.labelsHidden().frame(width: 70)
                                     Button(role: .destructive) { draft.skills.removeAll { $0.id == skill.id } } label: {

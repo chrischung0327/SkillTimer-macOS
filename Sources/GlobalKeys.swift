@@ -10,7 +10,7 @@ final class GlobalKeys {
     private var registrations: [EventHotKeyRef] = []
     private var action: ((Int) -> Void)?
 
-    func enable(extendedKeys: Set<Int>, action: @escaping (Int) -> Void) -> Int? {
+    func enable(action: @escaping (Int) -> Void) -> Int? {
         disable()
         self.action = action
         let target = GetApplicationEventTarget()
@@ -29,8 +29,8 @@ final class GlobalKeys {
         }, 1, &event, owner, &handler)
         guard status == noErr else { return 0 }
 
-        for number in Array(1...9) + extendedKeys.sorted() {
-            let code = Self.codes[number - 1]
+        for (index, code) in Self.codes.enumerated() {
+            let number = index + 1
             var registration: EventHotKeyRef?
             let key = EventHotKeyID(signature: Self.signature, id: UInt32(number))
             guard RegisterEventHotKey(UInt32(code), 0, key, target, UInt32(kEventHotKeyExclusive), &registration) == noErr,
