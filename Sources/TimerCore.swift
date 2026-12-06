@@ -7,8 +7,6 @@ enum TimerMode: String, Codable, CaseIterable, Identifiable {
 }
 
 struct Skill: Codable, Identifiable, Equatable {
-    static let shortcutKeys = Array(1...9)
-
     var id = UUID()
     var name: String
     var seconds: Double
@@ -17,6 +15,9 @@ struct Skill: Codable, Identifiable, Equatable {
     var countUp = false
     var key: Int
     var speaks = true
+    var keyLabel: String?
+
+    var shortcutTitle: String { ShortcutKey.title(for: key, customLabel: keyLabel) }
 }
 
 struct Profile: Codable, Identifiable, Equatable {
@@ -25,18 +26,26 @@ struct Profile: Codable, Identifiable, Equatable {
     var skills: [Skill]
 
     var nextSkillKey: Int? {
-        Skill.shortcutKeys.first { key in !skills.contains { $0.key == key } }
+        ShortcutKey.skillDefaults.first { key in !skills.contains { $0.key == key } }
     }
 
-    var skillsByShortcut: [Skill] { skills.sorted { $0.key < $1.key } }
+    var skillsByShortcut: [Skill] {
+        skills.sorted { left, right in
+            if ShortcutKey.isFunctionKey(left.key) || ShortcutKey.isFunctionKey(right.key) { return left.key < right.key }
+            let comparison = left.shortcutTitle.localizedStandardCompare(right.shortcutTitle)
+            return comparison == .orderedSame ? left.key < right.key : comparison == .orderedAscending
+        }
+    }
 
-    mutating func assignShortcut(_ key: Int, to id: UUID) {
-        guard Skill.shortcutKeys.contains(key), let index = skills.firstIndex(where: { $0.id == id }),
-              skills[index].key != key else { return }
-        if let other = skills.firstIndex(where: { $0.key == key }) {
+    mutating func assignShortcut(_ key: Int, label: String? = nil, to id: UUID) -> Bool {
+        guard ShortcutKey.isSkillKey(key), let index = skills.firstIndex(where: { $0.id == id }) else { return false }
+        if let other = skills.firstIndex(where: { $0.key == key && $0.id != id }) {
             skills[other].key = skills[index].key
+            skills[other].keyLabel = skills[index].keyLabel
         }
         skills[index].key = key
+        skills[index].keyLabel = label
+        return true
     }
 
     static let starter = Profile(name: "首領技能", skills: [

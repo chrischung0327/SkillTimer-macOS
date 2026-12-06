@@ -20,7 +20,9 @@ struct Dashboard: View {
                         }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                             ForEach(session.profile.skillsByShortcut) { skill in
-                                SkillCard(skill: skill, reading: session.reading(skill), paused: session.paused) {
+                                let index = session.profile.skills.firstIndex { $0.id == skill.id } ?? 0
+                                SkillCard(skill: skill, reading: session.reading(skill), paused: session.paused,
+                                          color: Theme.skillColor(at: index)) {
                                     session.start(skill)
                                 } stop: {
                                     session.stop(skill)
@@ -86,28 +88,28 @@ struct Dashboard: View {
             Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
-            Text("啟用期間，本程式會使用 F1–F12。")
+            Text("啟用期間，本程式會使用目前設定檔的快捷鍵與 F10–F12。")
                 .font(.system(size: 11)).foregroundStyle(Theme.muted)
             Divider().overlay(Theme.line)
             Button { session.togglePause() } label: {
                 HStack {
                     Label(session.paused ? "繼續" : "暫停", systemImage: session.paused ? "play" : "pause")
                     Spacer()
-                    KeyTag(key: 10)
+                    KeyTag(title: "F10")
                 }
             }.buttonStyle(.plain)
             Button { session.toggleOverlay() } label: {
                 HStack {
                     Label("切換浮動視窗", systemImage: "rectangle.on.rectangle")
                     Spacer()
-                    KeyTag(key: 11)
+                    KeyTag(title: "F11")
                 }
             }.buttonStyle(.plain)
             Button { session.reset() } label: {
                 HStack {
                     Label("重設全部", systemImage: "arrow.counterclockwise")
                     Spacer()
-                    KeyTag(key: 12)
+                    KeyTag(title: "F12")
                 }
             }.buttonStyle(.plain)
             Divider().overlay(Theme.line)
@@ -131,10 +133,10 @@ private struct SkillCard: View {
     let skill: Skill
     let reading: TimerReading
     let paused: Bool
+    let color: Color
     let start: () -> Void
     let stop: () -> Void
 
-    private var color: Color { Theme.skillColor(for: skill.key) }
     private var urgent: Bool { reading.approaching }
 
     var body: some View {
@@ -143,7 +145,7 @@ private struct SkillCard: View {
                 Text(skill.name).font(.system(size: 16, weight: .semibold)).lineLimit(1)
                     .foregroundStyle(color)
                 Spacer(minLength: 4)
-                KeyTag(key: skill.key)
+                KeyTag(title: skill.shortcutTitle)
             }
             Text(timeString(reading.seconds))
                 .font(.system(size: 32, weight: .bold, design: .rounded))

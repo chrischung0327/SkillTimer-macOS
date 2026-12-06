@@ -22,10 +22,7 @@ enum Theme {
         Color(red: 0.78, green: 0.87, blue: 0.92)
     ]
 
-    static func skillColor(for key: Int) -> Color {
-        guard let index = Skill.shortcutKeys.firstIndex(of: key) else { return text }
-        return colors[index]
-    }
+    static func skillColor(at index: Int) -> Color { colors[index % colors.count] }
 }
 
 func timeString(_ seconds: Int) -> String {
@@ -49,9 +46,9 @@ struct CommandButton: ButtonStyle {
 }
 
 struct KeyTag: View {
-    let key: Int
+    let title: String
     var body: some View {
-        Text("F\(key)").font(.system(size: 10, weight: .semibold, design: .monospaced))
+        Text(title).font(.system(size: 10, weight: .semibold, design: .monospaced))
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, 6).padding(.vertical, 3)
             .background(Theme.background, in: RoundedRectangle(cornerRadius: 5))

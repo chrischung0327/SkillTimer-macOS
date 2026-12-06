@@ -15,6 +15,7 @@ final class Session: ObservableObject {
     var overlayReset: (() -> Void)?
 
     var profile: Profile { preferences.profiles.first { $0.id == preferences.selected } ?? preferences.profiles[0] }
+    private var editingProfile = false
     private var timers = TimerCore()
     private var timer: Timer?
     private let keys = GlobalKeys()
@@ -89,23 +90,39 @@ final class Session: ObservableObject {
     }
 
     func setKeys(_ enabled: Bool) {
-        if enabled, let conflict = keys.enable(action: { [weak self] in self?.handleKey($0) }) {
-            let detail = conflict == 0 ? "macOS 無法註冊快捷鍵。" : "F\(conflict) 已被其他 App 或系統快捷鍵使用。"
-            notice = detail
-            liveKeys = false
-        } else {
-            if !enabled { keys.disable() }
-            liveKeys = enabled
-        }
-        preferences.globalKeys = liveKeys
+        preferences.globalKeys = enabled
+        refreshKeys()
         save()
+    }
+
+    func setEditingProfile(_ editing: Bool) {
+        guard editingProfile != editing else { return }
+        editingProfile = editing
+        refreshKeys()
+    }
+
+    private func refreshKeys() {
+        guard preferences.globalKeys, !editingProfile else {
+            keys.disable()
+            liveKeys = false
+            return
+        }
+        let conflict = keys.enable(skillKeys: profile.skills.map(\.key), action: { [weak self] key in
+            guard let self, self.liveKeys else { return }
+            self.handleKey(key)
+        })
+        liveKeys = conflict == nil
+        if let conflict {
+            let title = profile.skills.first { $0.key == conflict }?.shortcutTitle ?? ShortcutKey.title(for: conflict)
+            notice = conflict == 0 ? "macOS 無法註冊快捷鍵。" : "「\(title)」無法註冊，可能已被其他 App 或系統使用。"
+        }
     }
 
     func handleKey(_ key: Int) {
         switch key {
-        case 10: togglePause()
-        case 11: toggleOverlay()
-        case 12: reset()
+        case ShortcutKey.pause: togglePause()
+        case ShortcutKey.overlay: toggleOverlay()
+        case ShortcutKey.reset: reset()
         default:
             if let skill = profile.skills.first(where: { $0.key == key }) { start(skill) }
         }
@@ -140,6 +157,7 @@ final class Session: ObservableObject {
     func select(_ id: UUID) {
         guard preferences.profiles.contains(where: { $0.id == id }) else { return }
         preferences.selected = id
+        refreshKeys()
         reset()
         save()
     }
@@ -156,6 +174,7 @@ final class Session: ObservableObject {
             return
         }
         preferences.profiles[index] = profile
+        refreshKeys()
         reset()
         save()
     }

@@ -46,13 +46,13 @@ enum Storage {
 
     static func valid(_ profile: Profile) -> Bool {
         !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        (1...Skill.shortcutKeys.count).contains(profile.skills.count) &&
+        (1...ShortcutKey.skillDefaults.count).contains(profile.skills.count) &&
         Set(profile.skills.map(\.id)).count == profile.skills.count &&
         Set(profile.skills.map(\.key)).count == profile.skills.count &&
         profile.skills.allSatisfy {
             !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
             (1...86_400).contains($0.seconds) && (1...86_400).contains($0.secondPhase) &&
-            Skill.shortcutKeys.contains($0.key)
+            ShortcutKey.isSkillKey($0.key)
         }
     }
 
@@ -79,11 +79,11 @@ enum Storage {
     }
 
     private static func legacyProfile(_ raw: [String: Any]) -> Profile? {
-        guard let name = raw["name"] as? String, let timers = raw["timers"] as? [[String: Any]], (1...Skill.shortcutKeys.count).contains(timers.count) else { return nil }
+        guard let name = raw["name"] as? String, let timers = raw["timers"] as? [[String: Any]], (1...ShortcutKey.skillDefaults.count).contains(timers.count) else { return nil }
         let skills = timers.enumerated().compactMap { index, timer -> Skill? in
             guard let label = timer["timer_name"] as? String, let duration = timer["time1"] as? Double else { return nil }
             let mode: TimerMode = switch timer["mode"] as? String { case "dual": .alternate; case "stop": .once; default: .loop }
-            let key = (timer["key"] as? String).flatMap { $0.hasPrefix("F") ? Int($0.dropFirst()) : nil } ?? Skill.shortcutKeys[index]
+            let key = (timer["key"] as? String).flatMap { $0.hasPrefix("F") ? Int($0.dropFirst()) : nil } ?? ShortcutKey.skillDefaults[index]
             let sound = timer["sound1"] as? [String: Any]
             return Skill(name: label, seconds: duration, secondPhase: timer["time2"] as? Double ?? 30,
                          mode: mode, countUp: timer["direction"] as? String == "countup",
