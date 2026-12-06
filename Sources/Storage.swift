@@ -5,12 +5,13 @@ enum Storage {
     static let file = library.appendingPathComponent("Skill Timer/preferences.json")
 
     static func load() -> Preferences {
-        if let data = try? Data(contentsOf: file), let preferences = try? JSONDecoder().decode(Preferences.self, from: data),
-           preferences.profiles.contains(where: { valid($0) }) {
-            var updated = preferences
-            updated.profiles = preferences.profiles.filter { valid($0) }
-            if !updated.profiles.contains(where: { $0.id == updated.selected }) { updated.selected = updated.profiles[0].id }
-            return updated
+        if let data = try? Data(contentsOf: file),
+           var preferences = try? JSONDecoder().decode(Preferences.self, from: data) {
+            preferences.profiles = preferences.profiles.map(remappingFormerShortcuts).filter(valid)
+            if let first = preferences.profiles.first {
+                if !preferences.profiles.contains(where: { $0.id == preferences.selected }) { preferences.selected = first.id }
+                return preferences
+            }
         }
         return legacyPreferences() ?? Preferences()
     }
@@ -21,8 +22,10 @@ enum Storage {
     }
 
     static func readProfile(_ data: Data) throws -> Profile {
-        if let decoded = try? JSONDecoder().decode(Profile.self, from: data), valid(decoded) {
-            return Profile(name: decoded.name, skills: decoded.skills.map {
+        if let decoded = try? JSONDecoder().decode(Profile.self, from: data) {
+            let profile = remappingFormerShortcuts(decoded)
+            guard valid(profile) else { throw CocoaError(.fileReadCorruptFile) }
+            return Profile(name: profile.name, skills: profile.skills.map {
                 var skill = $0
                 skill.id = UUID()
                 return skill
@@ -33,15 +36,23 @@ enum Storage {
         throw CocoaError(.fileReadCorruptFile)
     }
 
+    static func remappingFormerShortcuts(_ profile: Profile) -> Profile {
+        var updated = profile
+        for index in updated.skills.indices where (10...12).contains(updated.skills[index].key) {
+            updated.skills[index].key -= 3
+        }
+        return updated
+    }
+
     static func valid(_ profile: Profile) -> Bool {
         !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        (1...6).contains(profile.skills.count) &&
+        (1...ShortcutKey.skillDefaults.count).contains(profile.skills.count) &&
         Set(profile.skills.map(\.id)).count == profile.skills.count &&
         Set(profile.skills.map(\.key)).count == profile.skills.count &&
         profile.skills.allSatisfy {
             !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
             (1...86_400).contains($0.seconds) && (1...86_400).contains($0.secondPhase) &&
-            (1...6).contains($0.key)
+            ShortcutKey.isSkillKey($0.key)
         }
     }
 
@@ -54,7 +65,8 @@ enum Storage {
               let selected = profiles[index] as? [String: Any], let profile = legacyProfile(selected) else { return nil }
         // The prior project's bundled profiles and media stay in that app.
         // Import only the six skills supplied by the user for this project.
-        guard Set(profile.skills.map(\.name)) == Set(Profile.starter.skills.map(\.name)) else { return nil }
+        let originalSkills = Profile.starter.skills.filter { $0.key <= 6 }
+        guard Set(profile.skills.map(\.name)) == Set(originalSkills.map(\.name)) else { return nil }
         var preferences = Preferences(profiles: [profile], selected: profile.id)
         preferences.globalKeys = raw["mac_dedicated_keys"] as? Bool ?? false
         if let overlay = raw["overlay"] as? [String: Any] {
@@ -67,17 +79,17 @@ enum Storage {
     }
 
     private static func legacyProfile(_ raw: [String: Any]) -> Profile? {
-        guard let name = raw["name"] as? String, let timers = raw["timers"] as? [[String: Any]], (1...6).contains(timers.count) else { return nil }
+        guard let name = raw["name"] as? String, let timers = raw["timers"] as? [[String: Any]], (1...ShortcutKey.skillDefaults.count).contains(timers.count) else { return nil }
         let skills = timers.enumerated().compactMap { index, timer -> Skill? in
             guard let label = timer["timer_name"] as? String, let duration = timer["time1"] as? Double else { return nil }
             let mode: TimerMode = switch timer["mode"] as? String { case "dual": .alternate; case "stop": .once; default: .loop }
-            let key = (timer["key"] as? String).flatMap { $0.hasPrefix("F") ? Int($0.dropFirst()) : nil } ?? index + 1
+            let key = (timer["key"] as? String).flatMap { $0.hasPrefix("F") ? Int($0.dropFirst()) : nil } ?? ShortcutKey.skillDefaults[index]
             let sound = timer["sound1"] as? [String: Any]
             return Skill(name: label, seconds: duration, secondPhase: timer["time2"] as? Double ?? 30,
                          mode: mode, countUp: timer["direction"] as? String == "countup",
                          key: key, speaks: sound?["file"] is String)
         }
-        let profile = Profile(name: name, skills: skills)
+        let profile = remappingFormerShortcuts(Profile(name: name, skills: skills))
         return skills.count == timers.count && valid(profile) ? profile : nil
     }
 }

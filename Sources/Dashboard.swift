@@ -19,8 +19,10 @@ struct Dashboard: View {
                                 .buttonStyle(CommandButton())
                         }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
-                            ForEach(session.profile.skills) { skill in
-                                SkillCard(skill: skill, reading: session.reading(skill), paused: session.paused) {
+                            ForEach(session.profile.skillsByShortcut) { skill in
+                                let index = session.profile.skills.firstIndex { $0.id == skill.id } ?? 0
+                                SkillCard(skill: skill, reading: session.reading(skill), paused: session.paused,
+                                          color: Theme.skillColor(at: index)) {
                                     session.start(skill)
                                 } stop: {
                                     session.stop(skill)
@@ -77,37 +79,52 @@ struct Dashboard: View {
         .background(Theme.surface)
     }
 
+    private var keyStatus: String {
+        guard session.liveKeys else { return "遊戲快捷鍵未啟用" }
+        return session.unavailableKeys.isEmpty ? "遊戲快捷鍵已啟用" : "部分遊戲快捷鍵已啟用"
+    }
+
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 7) {
                 Circle().fill(session.liveKeys ? Theme.accent : Theme.muted).frame(width: 6, height: 6)
-                Text(session.liveKeys ? "遊戲快捷鍵已啟用" : "遊戲快捷鍵未啟用").font(.system(size: 13, weight: .semibold))
+                Text(keyStatus).font(.system(size: 13, weight: .semibold))
             }
             Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
-            Text("啟用期間，F1–F9 由本程式使用。")
-                .font(.system(size: 11)).foregroundStyle(Theme.muted)
+            if session.unavailableKeys.isEmpty {
+                Text("啟用期間，本程式會使用目前設定檔的技能鍵、F10 和 F11。")
+                    .font(.system(size: 11)).foregroundStyle(Theme.muted)
+            } else {
+                let unavailable = session.unavailableKeys.map(session.shortcutTitle(for:)).joined(separator: "、")
+                Text("無法使用：\(unavailable)")
+                    .font(.system(size: 11)).foregroundStyle(Theme.amber)
+
+            }
             Divider().overlay(Theme.line)
             Button { session.togglePause() } label: {
                 HStack {
                     Label(session.paused ? "繼續" : "暫停", systemImage: session.paused ? "play" : "pause")
                     Spacer()
-                    KeyTag(key: 7)
+                    KeyTag(title: "F10")
                 }
             }.buttonStyle(.plain)
             Button { session.toggleOverlay() } label: {
                 HStack {
                     Label("切換浮動視窗", systemImage: "rectangle.on.rectangle")
                     Spacer()
-                    KeyTag(key: 8)
                 }
             }.buttonStyle(.plain)
-            Button { session.reset() } label: {
+            Button { session.resetAll() } label: {
                 HStack {
                     Label("重設全部", systemImage: "arrow.counterclockwise")
                     Spacer()
-                    KeyTag(key: 9)
+                    if !session.unavailableKeys.contains(ShortcutKey.reset) {
+                        KeyTag(title: "F11")
+                    } else if !session.unavailableKeys.contains(ShortcutKey.resetFallback) {
+                        KeyTag(title: "F12")
+                    }
                 }
             }.buttonStyle(.plain)
             Divider().overlay(Theme.line)
@@ -131,10 +148,10 @@ private struct SkillCard: View {
     let skill: Skill
     let reading: TimerReading
     let paused: Bool
+    let color: Color
     let start: () -> Void
     let stop: () -> Void
 
-    private var color: Color { Theme.colors[skill.key - 1] }
     private var urgent: Bool { reading.approaching }
 
     var body: some View {
@@ -143,7 +160,7 @@ private struct SkillCard: View {
                 Text(skill.name).font(.system(size: 16, weight: .semibold)).lineLimit(1)
                     .foregroundStyle(color)
                 Spacer(minLength: 4)
-                KeyTag(key: skill.key)
+                KeyTag(title: skill.shortcutTitle)
             }
             Text(timeString(reading.seconds))
                 .font(.system(size: 32, weight: .bold, design: .rounded))

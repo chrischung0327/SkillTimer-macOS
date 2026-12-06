@@ -6,6 +6,7 @@ final class Session: ObservableObject {
     @Published private(set) var preferences: Preferences
     @Published private(set) var readings: [UUID: TimerReading] = [:]
     @Published private(set) var liveKeys = false
+    @Published private(set) var unavailableKeys: [Int] = []
     @Published private(set) var overlayVisible = false
     @Published private(set) var paused = false
     @Published var notice: String?
@@ -15,6 +16,7 @@ final class Session: ObservableObject {
     var overlayReset: (() -> Void)?
 
     var profile: Profile { preferences.profiles.first { $0.id == preferences.selected } ?? preferences.profiles[0] }
+    private var editingProfile = false
     private var timers = TimerCore()
     private var timer: Timer?
     private let keys = GlobalKeys()
@@ -70,8 +72,18 @@ final class Session: ObservableObject {
         update()
     }
 
-    func reset() {
+    func resetAll() {
+        resetTimers()
+        if preferences.globalKeys, !editingProfile, !unavailableKeys.isEmpty {
+            updateKeyStatus(keys.retryUnavailable())
+        }
+    }
+
+    private func resetTimers() {
         timers.reset()
+        pauseStart = nil
+        pausedDuration = 0
+        paused = false
         alerts.stop()
         update()
     }
@@ -89,23 +101,48 @@ final class Session: ObservableObject {
     }
 
     func setKeys(_ enabled: Bool) {
-        if enabled, let conflict = keys.enable(action: { [weak self] in self?.handleKey($0) }) {
-            let detail = conflict == 0 ? "macOS 無法註冊快捷鍵。" : "F\(conflict) 已被其他 App 或系統快捷鍵使用。"
-            notice = detail
-            liveKeys = false
-        } else {
-            if !enabled { keys.disable() }
-            liveKeys = enabled
-        }
-        preferences.globalKeys = liveKeys
+        preferences.globalKeys = enabled
+        refreshKeys()
         save()
+    }
+
+    func setEditingProfile(_ editing: Bool) {
+        guard editingProfile != editing else { return }
+        editingProfile = editing
+        refreshKeys()
+    }
+
+    private func refreshKeys() {
+        unavailableKeys = []
+        guard preferences.globalKeys, !editingProfile else {
+            keys.disable()
+            liveKeys = false
+            return
+        }
+        guard let result = keys.enable(skillKeys: profile.skills.map(\.key), action: { [weak self] key in
+            guard let self, self.liveKeys, !self.unavailableKeys.contains(key) else { return }
+            self.handleKey(key)
+        }) else {
+            liveKeys = false
+            notice = "macOS 無法註冊快捷鍵。"
+            return
+        }
+        updateKeyStatus(result)
+    }
+
+    private func updateKeyStatus(_ result: (active: Set<Int>, unavailable: [Int])) {
+        unavailableKeys = result.unavailable
+        liveKeys = !result.active.isEmpty
+    }
+
+    func shortcutTitle(for key: Int) -> String {
+        profile.skills.first { $0.key == key }?.shortcutTitle ?? ShortcutKey.title(for: key)
     }
 
     func handleKey(_ key: Int) {
         switch key {
-        case 7: togglePause()
-        case 8: toggleOverlay()
-        case 9: reset()
+        case ShortcutKey.pause: togglePause()
+        case ShortcutKey.reset, ShortcutKey.resetFallback: resetAll()
         default:
             if let skill = profile.skills.first(where: { $0.key == key }) { start(skill) }
         }
@@ -140,7 +177,8 @@ final class Session: ObservableObject {
     func select(_ id: UUID) {
         guard preferences.profiles.contains(where: { $0.id == id }) else { return }
         preferences.selected = id
-        reset()
+        refreshKeys()
+        resetTimers()
         save()
     }
 
@@ -156,7 +194,8 @@ final class Session: ObservableObject {
             return
         }
         preferences.profiles[index] = profile
-        reset()
+        refreshKeys()
+        resetTimers()
         save()
     }
 

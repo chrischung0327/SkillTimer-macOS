@@ -10,14 +10,19 @@ enum Theme {
     static let accent = Color(red: 0.35, green: 0.90, blue: 0.77)
     static let amber = Color(red: 1.0, green: 0.77, blue: 0.43)
     static let urgency = Color(red: 1.0, green: 0.37, blue: 0.40)
-    static let colors: [Color] = [
+    private static let colors: [Color] = [
         accent,
         Color(red: 0.41, green: 0.81, blue: 1.0),
         Color(red: 0.71, green: 0.63, blue: 1.0),
         amber,
         Color(red: 1.0, green: 0.56, blue: 0.69),
-        Color(red: 0.76, green: 0.91, blue: 0.48)
+        Color(red: 0.76, green: 0.91, blue: 0.48),
+        Color(red: 1.0, green: 0.9, blue: 0.52),
+        Color(red: 0.54, green: 0.69, blue: 1.0),
+        Color(red: 0.78, green: 0.87, blue: 0.92)
     ]
+
+    static func skillColor(at index: Int) -> Color { colors[index % colors.count] }
 }
 
 func timeString(_ seconds: Int) -> String {
@@ -41,9 +46,9 @@ struct CommandButton: ButtonStyle {
 }
 
 struct KeyTag: View {
-    let key: Int
+    let title: String
     var body: some View {
-        Text("F\(key)").font(.system(size: 10, weight: .semibold, design: .monospaced))
+        Text(title).font(.system(size: 10, weight: .semibold, design: .monospaced))
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, 6).padding(.vertical, 3)
             .background(Theme.background, in: RoundedRectangle(cornerRadius: 5))

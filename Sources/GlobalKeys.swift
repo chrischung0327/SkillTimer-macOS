@@ -4,14 +4,15 @@ import Carbon.HIToolbox
 @MainActor
 final class GlobalKeys {
     private static let signature: OSType = 0x534B544D
-    private static let codes = [kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F5, kVK_F6, kVK_F7, kVK_F8, kVK_F9]
     private var handler: EventHandlerRef?
-    private var registrations: [EventHotKeyRef] = []
+    private var registrations: [Int: EventHotKeyRef] = [:]
+    private var skillKeys: [Int] = []
     private var action: ((Int) -> Void)?
 
-    func enable(action: @escaping (Int) -> Void) -> Int? {
+    func enable(skillKeys: [Int], action: @escaping (Int) -> Void) -> (active: Set<Int>, unavailable: [Int])? {
         disable()
         self.action = action
+        self.skillKeys = skillKeys
         let target = GetApplicationEventTarget()
         var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         let owner = Unmanaged.passUnretained(self).toOpaque()
@@ -26,24 +27,44 @@ final class GlobalKeys {
             DispatchQueue.main.async { owner.action?(index) }
             return noErr
         }, 1, &event, owner, &handler)
-        guard status == noErr else { return 0 }
-
-        for (index, code) in Self.codes.enumerated() {
-            var registration: EventHotKeyRef?
-            let key = EventHotKeyID(signature: Self.signature, id: UInt32(index + 1))
-            guard RegisterEventHotKey(UInt32(code), 0, key, target, UInt32(kEventHotKeyExclusive), &registration) == noErr,
-                  let registration else {
-                disable()
-                return index + 1
-            }
-            registrations.append(registration)
+        guard status == noErr else {
+            disable()
+            return nil
         }
-        return nil
+
+        return retryUnavailable()
+    }
+
+    func retryUnavailable() -> (active: Set<Int>, unavailable: [Int]) {
+        guard handler != nil else { return ([], []) }
+
+        var unavailable = (skillKeys + [ShortcutKey.pause, ShortcutKey.reset]).filter { !register($0) }
+        if registrations[ShortcutKey.reset] != nil {
+            if let fallback = registrations.removeValue(forKey: ShortcutKey.resetFallback) {
+                UnregisterEventHotKey(fallback)
+            }
+        } else if !register(ShortcutKey.resetFallback) {
+            unavailable.append(ShortcutKey.resetFallback)
+        }
+        return (Set(registrations.keys), unavailable)
+    }
+
+    private func register(_ number: Int) -> Bool {
+        if registrations[number] != nil { return true }
+        guard let code = ShortcutKey.virtualCode(for: number) else { return false }
+        var registration: EventHotKeyRef?
+        let key = EventHotKeyID(signature: Self.signature, id: UInt32(number))
+        guard RegisterEventHotKey(UInt32(code), 0, key, GetApplicationEventTarget(),
+                                  UInt32(kEventHotKeyExclusive), &registration) == noErr,
+              let registration else { return false }
+        registrations[number] = registration
+        return true
     }
 
     func disable() {
-        registrations.forEach { UnregisterEventHotKey($0) }
+        registrations.values.forEach { UnregisterEventHotKey($0) }
         registrations.removeAll()
+        skillKeys.removeAll()
         if let handler { RemoveEventHandler(handler) }
         handler = nil
         action = nil

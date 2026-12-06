@@ -24,9 +24,9 @@ struct OverlayContent: View {
                 .frame(width: 25)
                 .frame(maxHeight: .infinity)
                 .overlay(DragControl())
-            ForEach(session.profile.skills) { skill in
+            ForEach(session.profile.skillsByShortcut) { skill in
                 let reading = session.reading(skill)
-                let color = Theme.colors[skill.key - 1]
+                let color = Theme.skillColor(at: session.profile.skills.firstIndex { $0.id == skill.id } ?? 0)
                 let urgent = reading.approaching
                 VStack(spacing: 2) {
                     Text(skill.name).font(.system(size: compact ? 10 : 12, weight: .medium)).lineLimit(1)

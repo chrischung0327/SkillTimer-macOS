@@ -1,3 +1,5 @@
+import AppKit
+import Carbon.HIToolbox
 import Foundation
 
 @main
@@ -40,6 +42,61 @@ struct Tests {
         let copy = try Storage.readProfile(JSONEncoder().encode(profile))
         assert(copy.name == profile.name && copy.id != profile.id)
         assert(!Storage.valid(Profile(name: "Duplicates", skills: [skill, skill])))
+        var expanded = Profile.starter
+        let shield = expanded.skills.removeLast()
+        assert(shield.name == "聖盾" && shield.seconds == 75 && shield.key == 7)
+        assert(Storage.valid(expanded) && expanded.nextSkillKey == 7)
+        expanded.skills.insert(shield, at: 0)
+        assert(expanded.skillsByShortcut.map(\.key) == Array(1...7))
+        let swapped = expanded.assignShortcut(1, to: shield.id)
+        assert(swapped)
+        assert(expanded.skillsByShortcut.first?.id == shield.id)
+        assert(expanded.skillsByShortcut.last?.name == "魅惑")
+        assert(Storage.valid(expanded) && expanded.nextSkillKey == 8)
+        for key in [8, 9] {
+            expanded.skills.append(Skill(name: "技能", seconds: 60, key: key))
+        }
+        assert(Storage.valid(expanded) && expanded.nextSkillKey == nil)
+        var formerProfile = expanded
+        for index in formerProfile.skills.indices where formerProfile.skills[index].key >= 7 {
+            formerProfile.skills[index].key += 3
+        }
+        assert(!Storage.valid(formerProfile), "F10–F12 remain reserved for app commands")
+        let imported = try Storage.readProfile(JSONEncoder().encode(formerProfile))
+        assert(imported.skillsByShortcut.map(\.key) == Array(1...9))
+        assert(imported.skillsByShortcut.map(\.name) == expanded.skillsByShortcut.map(\.name))
+        assert(Storage.remappingFormerShortcuts(formerProfile) == expanded)
+
+        let pressG = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                     windowNumber: 0, context: nil, characters: "g", charactersIgnoringModifiers: "g",
+                                     isARepeat: false, keyCode: UInt16(kVK_ANSI_G))!
+        let pressCommandG = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
+                                            windowNumber: 0, context: nil, characters: "g", charactersIgnoringModifiers: "g",
+                                            isARepeat: false, keyCode: UInt16(kVK_ANSI_G))!
+        let customKey = ShortcutKey.identifier(for: pressG)!
+        assert(ShortcutKey.label(for: pressG) == "G")
+        assert(ShortcutKey.identifier(for: pressCommandG) == nil)
+        let numpadKey = ShortcutKey.identifier(for: kVK_ANSI_Keypad1)!
+        assert(numpadKey != ShortcutKey.identifier(for: kVK_ANSI_1))
+        assert(ShortcutKey.identifier(for: kVK_F10) == ShortcutKey.pause)
+        assert(!ShortcutKey.isSkillKey(ShortcutKey.pause))
+        assert(ShortcutKey.identifier(for: kVK_Shift) == nil)
+        assert(ShortcutKey.virtualCode(for: customKey) == kVK_ANSI_G)
+
+        var customProfile = Profile.starter
+        let firstSkill = customProfile.skills[0].id
+        let secondSkill = customProfile.skills[1].id
+        assert(customProfile.assignShortcut(customKey, label: "G", to: firstSkill))
+        assert(customProfile.assignShortcut(numpadKey, label: "數字區 1", to: secondSkill))
+        assert(customProfile.assignShortcut(customKey, label: "G", to: secondSkill))
+        assert(customProfile.skills[0].shortcutTitle == "數字區 1")
+        assert(customProfile.skills[1].shortcutTitle == "G")
+        assert(!customProfile.assignShortcut(ShortcutKey.pause, to: firstSkill))
+        assert(Storage.valid(customProfile))
+        let restoredCustom = try Storage.readProfile(JSONEncoder().encode(customProfile))
+        assert(restoredCustom.skills.map(\.shortcutTitle) == customProfile.skills.map(\.shortcutTitle))
+
+
         core.reset()
         core.start(skill, at: 100)
         core.start(once, at: 160.25)
@@ -59,6 +116,6 @@ struct Tests {
         assert(core.reading(skill, at: 185).approaching)
         assert(!core.reading(skill, at: 190).approaching)
 
-        print("Passed timer, warning, mode, repeat, stale alert and profile import and overlapping voice checks.")
+        print("Passed timer, warning, mode, repeat, stale alert and profile import, custom shortcuts, and overlapping voice checks.")
     }
 }
