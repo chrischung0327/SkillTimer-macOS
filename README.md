@@ -54,6 +54,10 @@
 
 每個技能剩下 5 秒時會提醒一次，例如「魅惑，五秒後」。如果兩個技能差不多同時到提醒時間，兩則語音可以同時播放。
 
+## 回報問題與分支規則
+
+歡迎透過 GitHub Issues 回報問題或提出建議。`main` 是唯讀的發布分支，禁止任何人直接推送或合併 Pull Request。
+
 ## 致謝
 
 感謝 **oo_jump** 與協作者 **巴哈_波菜菜菜** 製作 [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus)。這個專案參考原作的使用方式，另外用 Swift 做成 macOS 版。
@@ -93,6 +97,10 @@ See the [screenshots above](#介面截圖) for the main window and floating over
 Drag the overlay by its handle or nudge its position in settings. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
 
 Edit the skill names, durations, shortcuts, and modes in a profile, or import and export profiles as JSON. The app can load the matching six-skill profile from the earlier Mac port and saves its settings in `~/Library/Application Support/Skill Timer`.
+
+### Feedback and branch policy
+
+Use GitHub Issues to report bugs or suggest improvements. The `main` release branch is read-only. Direct pushes and pull request merges are blocked for everyone.
 
 ### Credits
 
