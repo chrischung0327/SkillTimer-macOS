@@ -40,6 +40,21 @@ struct Tests {
         let copy = try Storage.readProfile(JSONEncoder().encode(profile))
         assert(copy.name == profile.name && copy.id != profile.id)
         assert(!Storage.valid(Profile(name: "Duplicates", skills: [skill, skill])))
+        var expanded = Profile.starter
+        let shield = expanded.skills.removeLast()
+        assert(shield.name == "聖盾" && shield.seconds == 75 && shield.key == 10)
+        assert(Storage.valid(expanded) && expanded.nextSkillKey == 10)
+        expanded.skills.append(shield)
+        assert(expanded.extendedKeys == [10] && expanded.nextSkillKey == 11)
+        let expandedCopy = try Storage.readProfile(JSONEncoder().encode(expanded))
+        assert(expandedCopy.skills.last?.key == 10 && expandedCopy.skills.last?.seconds == 75)
+        for key in [11, 12] {
+            expanded.skills.append(Skill(name: "技能", seconds: 60, key: key))
+        }
+        assert(Storage.valid(expanded) && expanded.nextSkillKey == nil)
+        expanded.skills[6].key = 7
+        assert(!Storage.valid(expanded), "F7–F9 remain reserved for app commands")
+
         core.reset()
         core.start(skill, at: 100)
         core.start(once, at: 160.25)

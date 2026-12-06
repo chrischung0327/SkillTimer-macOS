@@ -17,7 +17,7 @@
 
 ### 第一次開啟時被 macOS 擋住
 
-1.2.0 尚未經 Apple 公證。若你是從這個專案的 GitHub Releases 下載，且確認信任這份下載，可依下列步驟開啟。
+目前的下載版尚未經 Apple 公證。若你是從這個專案的 GitHub Releases 下載，且確認信任這份下載，可依下列步驟開啟。
 
 1. 在警告視窗按「完成」。
 2. 開啟「系統設定」→「隱私權與安全性」，往下捲到「安全性」，按「強制打開」（Open Anyway）。
@@ -39,18 +39,18 @@
 
 先在主視窗選擇「啟用遊戲快捷鍵」，再切到遊戲。
 
-- **F1–F6** 開始或重跑目前設定檔的個別計時器。
+- **F1–F6、F10–F12** 開始或重跑目前設定檔的個別計時器。
 - **F7** 暫停或繼續計時。
 - **F8** 顯示或隱藏浮動視窗。
 - **F9** 重設所有計時器。
 
-啟用時，技能計時器會使用 F1–F9。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。
+啟用時，技能計時器會使用 F1–F9，以及設定檔分配給技能的 F10–F12。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。
 
 拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
 
 ### 設定檔與語音提醒
 
-內建魅惑、白蛇、黑雷、反盾、活屍、小怪六個技能。可以自己改技能名稱、時間、快捷鍵與計時模式，也可以匯入或匯出 JSON 設定檔。第一次啟動時，程式會讀取舊版中符合這六個技能的設定檔，並把設定儲存在 `~/Library/Application Support/Skill Timer`。
+內建魅惑、白蛇、黑雷、反盾、活屍、小怪、聖盾七個技能。每個設定檔最多可放九個技能。要把聖盾加到既有設定檔，請在「編輯設定檔」點「新增計時器」，輸入「聖盾」和 75 秒，選擇可用的快捷鍵後儲存。可以自己改技能名稱、時間、快捷鍵與計時模式，也可以匯入或匯出 JSON 設定檔。第一次啟動時，程式會讀取舊版中符合這六個技能的設定檔，並把設定儲存在 `~/Library/Application Support/Skill Timer`。
 
 每個技能剩下 5 秒時會提醒一次，例如「魅惑，五秒後」。如果兩個技能差不多同時到提醒時間，兩則語音可以同時播放。
 
@@ -84,19 +84,19 @@ Requires an Apple silicon Mac and macOS 14 or later. Unzip the download and drag
 
 #### If macOS blocks the first launch
 
-Version 1.2.0 has not been notarized by Apple. If you downloaded it from this project's GitHub Releases and trust that download, click **Done** in the warning. Open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway**. Confirm with **Open**. macOS remembers the exception for this app. [Apple’s instructions](https://support.apple.com/en-us/102445)
+The current download has not been notarized by Apple. If you downloaded it from this project's GitHub Releases and trust that download, click **Done** in the warning. Open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway**. Confirm with **Open**. macOS remembers the exception for this app. [Apple’s instructions](https://support.apple.com/en-us/102445)
 
 See the [screenshots above](#介面截圖) for the main window and floating overlay.
 
 ### In-game controls
 
-- **F1–F6** start or restart the timers in the active profile.
+- **F1–F6 and F10–F12** start or restart the timers in the active profile.
 - **F7** pauses or resumes timers, **F8** toggles the overlay, and **F9** resets all timers.
-- Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer uses F1–F9. If the top row controls media or brightness, hold Fn or use standard function keys.
+- Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer uses F1–F9 and any of F10–F12 assigned in the active profile. If the top row controls media or brightness, hold Fn or use standard function keys.
 
 Drag the overlay by its handle or nudge its position in settings. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
 
-Edit the skill names, durations, shortcuts, and modes in a profile, or import and export profiles as JSON. The app can load the matching six-skill profile from the earlier Mac port and saves its settings in `~/Library/Application Support/Skill Timer`.
+Each profile supports up to nine skills. Edit their names, durations, shortcuts, and modes, or import and export profiles as JSON. The app can load the matching six-skill profile from the earlier Mac port and saves its settings in `~/Library/Application Support/Skill Timer`.
 
 ### Feedback and branch policy
 

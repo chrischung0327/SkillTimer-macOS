@@ -86,7 +86,7 @@ struct Dashboard: View {
             Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
-            Text("啟用期間，F1–F9 由本程式使用。")
+            Text("啟用期間，本程式會使用 F1–F9 與設定檔指定的外加快捷鍵。")
                 .font(.system(size: 11)).foregroundStyle(Theme.muted)
             Divider().overlay(Theme.line)
             Button { session.togglePause() } label: {
@@ -134,7 +134,7 @@ private struct SkillCard: View {
     let start: () -> Void
     let stop: () -> Void
 
-    private var color: Color { Theme.colors[skill.key - 1] }
+    private var color: Color { Theme.skillColor(for: skill.key) }
     private var urgent: Bool { reading.approaching }
 
     var body: some View {

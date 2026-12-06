@@ -7,6 +7,8 @@ enum TimerMode: String, Codable, CaseIterable, Identifiable {
 }
 
 struct Skill: Codable, Identifiable, Equatable {
+    static let shortcutKeys = [1, 2, 3, 4, 5, 6, 10, 11, 12]
+
     var id = UUID()
     var name: String
     var seconds: Double
@@ -22,10 +24,17 @@ struct Profile: Codable, Identifiable, Equatable {
     var name: String
     var skills: [Skill]
 
+    var nextSkillKey: Int? {
+        Skill.shortcutKeys.first { key in !skills.contains { $0.key == key } }
+    }
+
+    var extendedKeys: Set<Int> { Set(skills.map(\.key).filter { $0 > 9 }) }
+
     static let starter = Profile(name: "首領技能", skills: [
         Skill(name: "魅惑", seconds: 90, key: 1), Skill(name: "白蛇", seconds: 150, key: 2),
         Skill(name: "黑雷", seconds: 30, key: 3), Skill(name: "反盾", seconds: 110, key: 4),
-        Skill(name: "活屍", seconds: 120, key: 5), Skill(name: "小怪", seconds: 185, key: 6)
+        Skill(name: "活屍", seconds: 120, key: 5), Skill(name: "小怪", seconds: 185, key: 6),
+        Skill(name: "聖盾", seconds: 75, key: 10)
     ])
 }
 

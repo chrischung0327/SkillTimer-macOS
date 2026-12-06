@@ -10,45 +10,52 @@ struct ProfileEditor: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("編輯設定檔").font(.system(size: 22, weight: .semibold))
             TextField("設定檔名稱", text: $draft.name)
-            ScrollView {
-                VStack(spacing: 9) {
-                    ForEach($draft.skills) { $skill in
-                        VStack(spacing: 6) {
-                            HStack {
-                                TextField("技能名稱", text: $skill.name).frame(minWidth: 140)
-                                Picker("計時模式", selection: $skill.mode) {
-                                    ForEach(TimerMode.allCases) { Text($0.title).tag($0) }
-                                }.labelsHidden().frame(width: 115)
-                                Picker("快捷鍵", selection: $skill.key) {
-                                    ForEach(1...6, id: \.self) { Text("F\($0)").tag($0) }
-                                }.labelsHidden().frame(width: 70)
-                                Button(role: .destructive) { draft.skills.removeAll { $0.id == skill.id } } label: {
-                                    Image(systemName: "minus.circle").accessibilityLabel("移除「\(skill.name)」")
-                                }.buttonStyle(.plain).disabled(draft.skills.count == 1)
-                            }
-                            HStack(spacing: 10) {
-                                Text("秒數")
-                                TextField("秒數", value: $skill.seconds, format: .number).frame(width: 57)
-                                if skill.mode == .alternate {
-                                    Text("第二階段")
-                                    TextField("第二階段", value: $skill.secondPhase, format: .number).frame(width: 57)
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: 9) {
+                        ForEach($draft.skills) { $skill in
+                            VStack(spacing: 6) {
+                                HStack {
+                                    TextField("技能名稱", text: $skill.name).frame(minWidth: 140)
+                                    Picker("計時模式", selection: $skill.mode) {
+                                        ForEach(TimerMode.allCases) { Text($0.title).tag($0) }
+                                    }.labelsHidden().frame(width: 115)
+                                    Picker("快捷鍵", selection: $skill.key) {
+                                        ForEach(Skill.shortcutKeys, id: \.self) { Text("F\($0)").tag($0) }
+                                    }.labelsHidden().frame(width: 70)
+                                    Button(role: .destructive) { draft.skills.removeAll { $0.id == skill.id } } label: {
+                                        Image(systemName: "minus.circle").accessibilityLabel("移除「\(skill.name)」")
+                                    }.buttonStyle(.plain).disabled(draft.skills.count == 1)
                                 }
-                                Spacer()
-                                Toggle("正向計時", isOn: $skill.countUp).toggleStyle(.checkbox)
-                                Toggle("語音提醒", isOn: $skill.speaks).toggleStyle(.checkbox)
-                            }.font(.system(size: 11)).foregroundStyle(Theme.muted)
+                                HStack(spacing: 10) {
+                                    Text("秒數")
+                                    TextField("秒數", value: $skill.seconds, format: .number).frame(width: 57)
+                                    if skill.mode == .alternate {
+                                        Text("第二階段")
+                                        TextField("第二階段", value: $skill.secondPhase, format: .number).frame(width: 57)
+                                    }
+                                    Spacer()
+                                    Toggle("正向計時", isOn: $skill.countUp).toggleStyle(.checkbox)
+                                    Toggle("語音提醒", isOn: $skill.speaks).toggleStyle(.checkbox)
+                                }.font(.system(size: 11)).foregroundStyle(Theme.muted)
+                            }
+                            .padding(9).background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
+                            .id(skill.id)
                         }
-                        .padding(9).background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
+                    }
+                }
+                .onChange(of: draft.skills.count) { oldCount, newCount in
+                    if newCount > oldCount, let added = draft.skills.last {
+                        scroll.scrollTo(added.id, anchor: .bottom)
                     }
                 }
             }
             HStack {
                 Button("新增計時器") {
-                    let active = Set(draft.skills.map(\.key))
-                    if let next = (1...6).first(where: { !active.contains($0) }) {
+                    if let next = draft.nextSkillKey {
                         draft.skills.append(Skill(name: "新技能", seconds: 60, key: next))
                     }
-                }.buttonStyle(CommandButton()).disabled(draft.skills.count >= 6)
+                }.buttonStyle(CommandButton()).disabled(draft.nextSkillKey == nil)
                 if session.preferences.profiles.count > 1 {
                     Button("刪除設定檔", role: .destructive) { confirmDelete = true }
                 }

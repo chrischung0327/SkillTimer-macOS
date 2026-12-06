@@ -35,13 +35,13 @@ enum Storage {
 
     static func valid(_ profile: Profile) -> Bool {
         !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        (1...6).contains(profile.skills.count) &&
+        (1...Skill.shortcutKeys.count).contains(profile.skills.count) &&
         Set(profile.skills.map(\.id)).count == profile.skills.count &&
         Set(profile.skills.map(\.key)).count == profile.skills.count &&
         profile.skills.allSatisfy {
             !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
             (1...86_400).contains($0.seconds) && (1...86_400).contains($0.secondPhase) &&
-            (1...6).contains($0.key)
+            Skill.shortcutKeys.contains($0.key)
         }
     }
 
@@ -54,7 +54,8 @@ enum Storage {
               let selected = profiles[index] as? [String: Any], let profile = legacyProfile(selected) else { return nil }
         // The prior project's bundled profiles and media stay in that app.
         // Import only the six skills supplied by the user for this project.
-        guard Set(profile.skills.map(\.name)) == Set(Profile.starter.skills.map(\.name)) else { return nil }
+        let originalSkills = Profile.starter.skills.filter { $0.key <= 6 }
+        guard Set(profile.skills.map(\.name)) == Set(originalSkills.map(\.name)) else { return nil }
         var preferences = Preferences(profiles: [profile], selected: profile.id)
         preferences.globalKeys = raw["mac_dedicated_keys"] as? Bool ?? false
         if let overlay = raw["overlay"] as? [String: Any] {
@@ -67,11 +68,11 @@ enum Storage {
     }
 
     private static func legacyProfile(_ raw: [String: Any]) -> Profile? {
-        guard let name = raw["name"] as? String, let timers = raw["timers"] as? [[String: Any]], (1...6).contains(timers.count) else { return nil }
+        guard let name = raw["name"] as? String, let timers = raw["timers"] as? [[String: Any]], (1...Skill.shortcutKeys.count).contains(timers.count) else { return nil }
         let skills = timers.enumerated().compactMap { index, timer -> Skill? in
             guard let label = timer["timer_name"] as? String, let duration = timer["time1"] as? Double else { return nil }
             let mode: TimerMode = switch timer["mode"] as? String { case "dual": .alternate; case "stop": .once; default: .loop }
-            let key = (timer["key"] as? String).flatMap { $0.hasPrefix("F") ? Int($0.dropFirst()) : nil } ?? index + 1
+            let key = (timer["key"] as? String).flatMap { $0.hasPrefix("F") ? Int($0.dropFirst()) : nil } ?? Skill.shortcutKeys[index]
             let sound = timer["sound1"] as? [String: Any]
             return Skill(name: label, seconds: duration, secondPhase: timer["time2"] as? Double ?? 30,
                          mode: mode, countUp: timer["direction"] as? String == "countup",

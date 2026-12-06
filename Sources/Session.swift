@@ -89,7 +89,7 @@ final class Session: ObservableObject {
     }
 
     func setKeys(_ enabled: Bool) {
-        if enabled, let conflict = keys.enable(action: { [weak self] in self?.handleKey($0) }) {
+        if enabled, let conflict = keys.enable(extendedKeys: profile.extendedKeys, action: { [weak self] in self?.handleKey($0) }) {
             let detail = conflict == 0 ? "macOS 無法註冊快捷鍵。" : "F\(conflict) 已被其他 App 或系統快捷鍵使用。"
             notice = detail
             liveKeys = false
@@ -139,7 +139,9 @@ final class Session: ObservableObject {
 
     func select(_ id: UUID) {
         guard preferences.profiles.contains(where: { $0.id == id }) else { return }
+        let previousKeys = profile.extendedKeys
         preferences.selected = id
+        if liveKeys, profile.extendedKeys != previousKeys { setKeys(true) }
         reset()
         save()
     }
@@ -155,7 +157,9 @@ final class Session: ObservableObject {
             notice = "請輸入名稱和有效的秒數，並為每個計時器設定不同的快捷鍵。"
             return
         }
+        let previousKeys = self.profile.extendedKeys
         preferences.profiles[index] = profile
+        if liveKeys, self.profile.extendedKeys != previousKeys { setKeys(true) }
         reset()
         save()
     }
