@@ -15,7 +15,15 @@
 1. 下載後，按兩下 ZIP 檔解壓縮。
 2. 將解壓後的 `Skill Timer.app` 拖到「應用程式」，再按兩下打開。
 
-如果 macOS 在首次開啟時顯示安全性提示，可以參考 [Apple 的開啟說明](https://support.apple.com/zh-tw/102445)。
+### 第一次開啟時被 macOS 擋住
+
+1.2.0 尚未經 Apple 公證。若你是從這個專案的 GitHub Releases 下載，且確認信任這份下載，可依下列步驟開啟。
+
+1. 在警告視窗按「完成」。
+2. 開啟「系統設定」→「隱私權與安全性」，往下捲到「安全性」，按「強制打開」（Open Anyway）。
+3. 在確認視窗按「打開」。macOS 會記住這個 App 的例外設定。
+
+[Apple 的開啟說明](https://support.apple.com/zh-tw/102445)
 
 ## 介面截圖
 
@@ -68,7 +76,11 @@ Skill Timer is a native Mac app for tracking boss skills while you play. Start t
 
 **[Download Skill Timer for Apple silicon](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [Release notes](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
-Requires an Apple silicon Mac and macOS 14 or later. Unzip the download and drag `Skill Timer.app` to Applications. If macOS shows a security prompt on first launch, see [Apple’s instructions](https://support.apple.com/en-us/102445).
+Requires an Apple silicon Mac and macOS 14 or later. Unzip the download and drag `Skill Timer.app` to Applications.
+
+#### If macOS blocks the first launch
+
+Version 1.2.0 has not been notarized by Apple. If you downloaded it from this project's GitHub Releases and trust that download, click **Done** in the warning. Open **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway**. Confirm with **Open**. macOS remembers the exception for this app. [Apple’s instructions](https://support.apple.com/en-us/102445)
 
 See the [screenshots above](#介面截圖) for the main window and floating overlay.
 
