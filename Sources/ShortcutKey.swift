@@ -4,9 +4,9 @@ import Carbon.HIToolbox
 enum ShortcutKey {
     static let skillDefaults = Array(1...9)
     static let pause = 10
-    static let overlay = 11
-    static let reset = 12
-    static let commands = [pause, overlay, reset]
+    static let reset = 11
+    static let resetFallback = 12
+    static let commands = [pause, reset, resetFallback]
 
     private static let functionCodes = [
         kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F5, kVK_F6, kVK_F7, kVK_F8, kVK_F9,

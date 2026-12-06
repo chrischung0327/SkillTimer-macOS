@@ -101,7 +101,7 @@ struct ProfileEditor: View {
             return
         }
         guard draft.assignShortcut(key, label: ShortcutKey.label(for: event), to: id) else {
-            shortcutNotice = "F10–F12 已保留給暫停、浮動視窗與重設。請選其他按鍵。"
+            shortcutNotice = "F10 用於暫停，F11 與備用的 F12 用於重設。請選其他按鍵。"
             return
         }
         recordingSkill = nil

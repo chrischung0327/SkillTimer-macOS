@@ -41,10 +41,9 @@
 
 - **技能快捷鍵** 開始或重跑目前設定檔的個別計時器。預設可用 F1–F9，也能自行指定單鍵。
 - **F10** 暫停或繼續計時。
-- **F11** 顯示或隱藏浮動視窗。
-- **F12** 重設所有計時器。
+- **F11** 重設所有計時器並解除暫停。F11 被占用時改用 **F12**。
 
-啟用時，技能計時器會占用目前設定檔的技能快捷鍵與 F10–F12。請避開遊戲或其他 App 正在使用的按鍵。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。如果 macOS 或其他 App 占用了某個快捷鍵，其他可用的按鍵仍會啟用。F11 無法使用時，也可以從主視窗顯示或隱藏浮動視窗。
+啟用時，技能計時器會占用目前設定檔的技能快捷鍵、F10，以及可用的重設鍵。請避開遊戲或其他 App 正在使用的按鍵。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。如果 macOS 或其他 App 占用了某個快捷鍵，其他可用的按鍵仍會啟用。重設時會重新嘗試註冊先前無法使用的快捷鍵。使用主視窗按鈕顯示或隱藏浮動視窗。
 
 拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
 
@@ -91,8 +90,8 @@ See the [screenshots above](#介面截圖) for the main window and floating over
 ### In-game controls
 
 - **Skill shortcuts** start or restart timers in the active profile. The defaults are F1–F9, and you can assign your own single keys.
-- **F10** pauses or resumes timers, **F11** toggles the overlay, and **F12** resets all timers.
-- Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer reserves the keys assigned in the current profile and F10–F12. Choose keys your game or other apps can spare. If the top row controls media or brightness, hold Fn or use standard function keys. A shortcut reserved by macOS or another app is skipped. If F11 is unavailable, use the overlay button in the main window.
+- **F10** pauses or resumes timers. **F11** resets all timers and clears pause. If F11 is occupied, use **F12**. Use the main window button to show or hide the overlay.
+- Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer reserves the keys assigned in the current profile, F10, and the available reset key. Choose keys your game or other apps can spare. If the top row controls media or brightness, hold Fn or use standard function keys. A shortcut reserved by macOS or another app is skipped. Reset All retries shortcuts that could not be registered.
 
 Drag the overlay by its handle or nudge its position in settings. The dashboard and overlay sort skills by shortcut. To change a shortcut, open the profile editor, click a skill’s shortcut button, press one key, and save. Choosing a key assigned to another skill swaps the two assignments. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
 

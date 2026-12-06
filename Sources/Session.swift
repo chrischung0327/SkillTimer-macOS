@@ -72,8 +72,18 @@ final class Session: ObservableObject {
         update()
     }
 
-    func reset() {
+    func resetAll() {
+        resetTimers()
+        if preferences.globalKeys, !editingProfile, !unavailableKeys.isEmpty {
+            updateKeyStatus(keys.retryUnavailable())
+        }
+    }
+
+    private func resetTimers() {
         timers.reset()
+        pauseStart = nil
+        pausedDuration = 0
+        paused = false
         alerts.stop()
         update()
     }
@@ -117,6 +127,10 @@ final class Session: ObservableObject {
             notice = "macOS 無法註冊快捷鍵。"
             return
         }
+        updateKeyStatus(result)
+    }
+
+    private func updateKeyStatus(_ result: (active: Set<Int>, unavailable: [Int])) {
         unavailableKeys = result.unavailable
         liveKeys = !result.active.isEmpty
     }
@@ -128,8 +142,7 @@ final class Session: ObservableObject {
     func handleKey(_ key: Int) {
         switch key {
         case ShortcutKey.pause: togglePause()
-        case ShortcutKey.overlay: toggleOverlay()
-        case ShortcutKey.reset: reset()
+        case ShortcutKey.reset, ShortcutKey.resetFallback: resetAll()
         default:
             if let skill = profile.skills.first(where: { $0.key == key }) { start(skill) }
         }
@@ -165,7 +178,7 @@ final class Session: ObservableObject {
         guard preferences.profiles.contains(where: { $0.id == id }) else { return }
         preferences.selected = id
         refreshKeys()
-        reset()
+        resetTimers()
         save()
     }
 
@@ -182,7 +195,7 @@ final class Session: ObservableObject {
         }
         preferences.profiles[index] = profile
         refreshKeys()
-        reset()
+        resetTimers()
         save()
     }
 

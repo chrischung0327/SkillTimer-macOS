@@ -94,16 +94,13 @@ struct Dashboard: View {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
             if session.unavailableKeys.isEmpty {
-                Text("啟用期間，本程式會使用目前設定檔的快捷鍵與 F10–F12。")
+                Text("啟用期間，本程式會使用目前設定檔的技能鍵、F10 和 F11。")
                     .font(.system(size: 11)).foregroundStyle(Theme.muted)
             } else {
                 let unavailable = session.unavailableKeys.map(session.shortcutTitle(for:)).joined(separator: "、")
                 Text("無法使用：\(unavailable)")
                     .font(.system(size: 11)).foregroundStyle(Theme.amber)
-                if session.unavailableKeys.contains(ShortcutKey.overlay) {
-                    Text("可用主視窗按鈕顯示或隱藏浮動視窗。")
-                        .font(.system(size: 11)).foregroundStyle(Theme.muted)
-                }
+
             }
             Divider().overlay(Theme.line)
             Button { session.togglePause() } label: {
@@ -117,14 +114,17 @@ struct Dashboard: View {
                 HStack {
                     Label("切換浮動視窗", systemImage: "rectangle.on.rectangle")
                     Spacer()
-                    KeyTag(title: "F11")
                 }
             }.buttonStyle(.plain)
-            Button { session.reset() } label: {
+            Button { session.resetAll() } label: {
                 HStack {
                     Label("重設全部", systemImage: "arrow.counterclockwise")
                     Spacer()
-                    KeyTag(title: "F12")
+                    if !session.unavailableKeys.contains(ShortcutKey.reset) {
+                        KeyTag(title: "F11")
+                    } else if !session.unavailableKeys.contains(ShortcutKey.resetFallback) {
+                        KeyTag(title: "F12")
+                    }
                 }
             }.buttonStyle(.plain)
             Divider().overlay(Theme.line)
