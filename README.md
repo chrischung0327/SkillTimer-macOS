@@ -1,29 +1,58 @@
 # 技能計時器 · Skill Timer
 
-為 Apple 晶片 Mac 製作的技能倒數工具。遊戲保持在前景時，可用快捷鍵啟動計時器，在浮動視窗查看倒數，並在技能即將施放前 5 秒聽到台灣華語提醒。
+打王時，把浮動視窗放在順手的位置，就能一邊打、一邊看技能倒數。按快捷鍵就能開始計時。技能快到時，會提前 5 秒用台灣華語提醒你。
 
-如果這個工具對你有幫助，歡迎在 GitHub 點個 Star。
+覺得好用的話，歡迎在這個 GitHub 頁面右上角點一下 **⭐ Star**。
 
-## 遊戲快捷鍵
+[English](#english)
 
-- **F1–F6**：開始或重新開始目前設定檔的計時器。
-- **F7**：暫停或繼續。
-- **F8**：顯示或隱藏浮動視窗。
-- **F9**：重設全部計時器。
+## 下載與安裝
 
-切換到遊戲前，先選擇「啟用遊戲快捷鍵」。啟用期間，F1–F9 由技能計時器使用。如果鍵盤最上排控制亮度或媒體，按住 Fn 或使用標準功能鍵。快捷鍵透過 macOS 原生註冊，無須開啟輸入監控。
+**[下載技能計時器（Apple 晶片 Mac）](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [查看版本資訊](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
-拖曳浮動視窗左側的握把即可移動，也能在「浮動視窗設定」中逐點微調位置。浮動視窗不會搶走遊戲焦點。如果獨佔全螢幕的遊戲遮住浮動視窗，可切換成視窗或無邊框視窗模式。
+適用於搭載 Apple 晶片（M 系列）的 Mac，需要 macOS 14 或更新版本。
 
-## 設定檔與語音提醒
+1. 下載後，按兩下 ZIP 檔解壓縮。
+2. 將解壓後的 `Skill Timer.app` 拖到「應用程式」，再按兩下打開。
 
-內建設定檔包含魅惑、白蛇、黑雷、反盾、活屍、小怪。可編輯技能名稱、時間、快捷鍵與模式，也可以匯入或匯出 JSON 設定檔。第一次啟動時會讀取舊版中符合這六個技能的設定檔，並在 `~/Library/Application Support/Skill Timer` 儲存本程式的設定。
+如果 macOS 在首次開啟時顯示安全性提示，可以參考 [Apple 的開啟說明](https://support.apple.com/zh-tw/102445)。
 
-每個技能各自在剩下 5 秒時播報一次，例如「魅惑，五秒後」。如果另一個技能在播報途中也到提醒時間，兩則語音會同時播放。技能名稱保留各自的顏色，秒數平時用白色，最後 5 秒轉紅。
+## 介面截圖
 
-## 編譯
+**主視窗**可以設定快捷鍵、技能時間與提醒。
 
-需要 Apple 晶片、macOS 14 或更新版本，以及 Xcode 命令列工具。程式使用 Swift、SwiftUI、AppKit 和 AVFoundation，無第三方套件。
+![技能計時器主視窗，顯示六個技能和各自的快捷鍵](docs/screenshots/dashboard.png)
+
+**浮動視窗**用不同顏色標示技能名稱。秒數平時是白色，剩下 5 秒時會轉紅。
+
+![浮動視窗，魅惑的倒數剩 5 秒，以紅色提示](docs/screenshots/overlay.png)
+
+## 怎麼用
+
+先在主視窗選擇「啟用遊戲快捷鍵」，再切到遊戲。
+
+- **F1–F6** 開始或重跑目前設定檔的個別計時器。
+- **F7** 暫停或繼續計時。
+- **F8** 顯示或隱藏浮動視窗。
+- **F9** 重設所有計時器。
+
+啟用時，技能計時器會使用 F1–F9。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。
+
+拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
+
+### 設定檔與語音提醒
+
+內建魅惑、白蛇、黑雷、反盾、活屍、小怪六個技能。可以自己改技能名稱、時間、快捷鍵與計時模式，也可以匯入或匯出 JSON 設定檔。第一次啟動時，程式會讀取舊版中符合這六個技能的設定檔，並把設定儲存在 `~/Library/Application Support/Skill Timer`。
+
+每個技能剩下 5 秒時會提醒一次，例如「魅惑，五秒後」。如果兩個技能差不多同時到提醒時間，兩則語音可以同時播放。
+
+## 致謝
+
+感謝 **oo_jump** 與協作者 **巴哈_波菜菜菜** 製作 [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus)。這個專案參考原作的使用方式，另外用 Swift 做成 macOS 版。
+
+## 從原始碼編譯
+
+需要 Apple 晶片、macOS 14 或更新版本，以及 Xcode 命令列工具。程式使用 Swift、SwiftUI、AppKit 和 AVFoundation，無須另外裝套件。
 
 ```sh
 ./test.sh
@@ -31,26 +60,33 @@
 open "build/Skill Timer.app"
 ```
 
-## 致謝
-
-使用流程受到 **oo_jump** 與協作者 **巴哈_波菜菜菜** 的 [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus) 啟發。技能計時器使用獨立實作的 Swift 原始碼、新介面、系統圖示與系統語音。
-
-
 ## English
 
-Skill Timer is a native Apple silicon Mac app for tracking boss skills while a game stays focused. Use the floating overlay to see each timer, and hear a short Taiwan Mandarin voice alert five seconds before the skill is due. If Skill Timer helps, star the repository on GitHub.
+Skill Timer is a native Mac app for tracking boss skills while you play. Start timers with global hotkeys, watch them in a floating overlay, and hear a short Taiwan Mandarin reminder five seconds before each skill is due. If you find it useful, click **⭐ Star** at the top right of this GitHub page.
+
+### Download and install
+
+**[Download Skill Timer for Apple silicon](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [Release notes](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
+
+Requires an Apple silicon Mac and macOS 14 or later. Unzip the download and drag `Skill Timer.app` to Applications. If macOS shows a security prompt on first launch, see [Apple’s instructions](https://support.apple.com/en-us/102445).
+
+See the [screenshots above](#介面截圖) for the main window and floating overlay.
 
 ### In-game controls
 
 - **F1–F6** start or restart the timers in the active profile.
 - **F7** pauses or resumes timers, **F8** toggles the overlay, and **F9** resets all timers.
-- Enable in-game hotkeys from the main window before switching to your game. macOS reserves these keys while enabled. If the top row controls media or brightness, hold Fn or use standard function keys.
+- Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer uses F1–F9. If the top row controls media or brightness, hold Fn or use standard function keys.
 
-Drag the overlay by its handle or nudge its position in settings. Each skill name has its own matching color in the dashboard and overlay. Timer digits are white and turn red in the final five seconds. Each skill gets its own five-second announcement, and announcements can play at the same time.
+Drag the overlay by its handle or nudge its position in settings. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
 
-Edit each profile's skill names, durations, shortcuts, and modes, or import and export a profile as JSON. The app can load the matching six-skill profile from the earlier Mac port and stores its own settings in `~/Library/Application Support/Skill Timer`.
+Edit the skill names, durations, shortcuts, and modes in a profile, or import and export profiles as JSON. The app can load the matching six-skill profile from the earlier Mac port and saves its settings in `~/Library/Application Support/Skill Timer`.
 
-### Build
+### Credits
+
+This Swift app was inspired by [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus), created by **oo_jump** with contributions from **巴哈_波菜菜菜**.
+
+### Build from source
 
 Requires Apple silicon, macOS 14 or later, and Xcode Command Line Tools. No third-party packages are required.
 
@@ -59,5 +95,3 @@ Requires Apple silicon, macOS 14 or later, and Xcode Command Line Tools. No thir
 ./build.sh
 open "build/Skill Timer.app"
 ```
-
-Inspired by [Countdown Timer Plus](https://github.com/a25896a321/Countdown_Timer_plus) by **oo_jump**, with contributions from **巴哈_波菜菜菜**.
