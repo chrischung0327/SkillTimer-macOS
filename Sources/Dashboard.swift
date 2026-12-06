@@ -79,17 +79,32 @@ struct Dashboard: View {
         .background(Theme.surface)
     }
 
+    private var keyStatus: String {
+        guard session.liveKeys else { return "遊戲快捷鍵未啟用" }
+        return session.unavailableKeys.isEmpty ? "遊戲快捷鍵已啟用" : "部分遊戲快捷鍵已啟用"
+    }
+
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 7) {
                 Circle().fill(session.liveKeys ? Theme.accent : Theme.muted).frame(width: 6, height: 6)
-                Text(session.liveKeys ? "遊戲快捷鍵已啟用" : "遊戲快捷鍵未啟用").font(.system(size: 13, weight: .semibold))
+                Text(keyStatus).font(.system(size: 13, weight: .semibold))
             }
             Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
-            Text("啟用期間，本程式會使用目前設定檔的快捷鍵與 F10–F12。")
-                .font(.system(size: 11)).foregroundStyle(Theme.muted)
+            if session.unavailableKeys.isEmpty {
+                Text("啟用期間，本程式會使用目前設定檔的快捷鍵與 F10–F12。")
+                    .font(.system(size: 11)).foregroundStyle(Theme.muted)
+            } else {
+                let unavailable = session.unavailableKeys.map(session.shortcutTitle(for:)).joined(separator: "、")
+                Text("無法使用：\(unavailable)")
+                    .font(.system(size: 11)).foregroundStyle(Theme.amber)
+                if session.unavailableKeys.contains(ShortcutKey.overlay) {
+                    Text("可用主視窗按鈕顯示或隱藏浮動視窗。")
+                        .font(.system(size: 11)).foregroundStyle(Theme.muted)
+                }
+            }
             Divider().overlay(Theme.line)
             Button { session.togglePause() } label: {
                 HStack {

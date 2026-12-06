@@ -44,7 +44,7 @@
 - **F11** 顯示或隱藏浮動視窗。
 - **F12** 重設所有計時器。
 
-啟用時，技能計時器會占用目前設定檔的技能快捷鍵與 F10–F12。請避開遊戲或其他 App 正在使用的按鍵。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。
+啟用時，技能計時器會占用目前設定檔的技能快捷鍵與 F10–F12。請避開遊戲或其他 App 正在使用的按鍵。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。如果 macOS 或其他 App 占用了某個快捷鍵，其他可用的按鍵仍會啟用。F11 無法使用時，也可以從主視窗顯示或隱藏浮動視窗。
 
 拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
 
@@ -92,7 +92,7 @@ See the [screenshots above](#介面截圖) for the main window and floating over
 
 - **Skill shortcuts** start or restart timers in the active profile. The defaults are F1–F9, and you can assign your own single keys.
 - **F10** pauses or resumes timers, **F11** toggles the overlay, and **F12** resets all timers.
-- Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer reserves the keys assigned in the current profile and F10–F12. Choose keys your game or other apps can spare. If the top row controls media or brightness, hold Fn or use standard function keys.
+- Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer reserves the keys assigned in the current profile and F10–F12. Choose keys your game or other apps can spare. If the top row controls media or brightness, hold Fn or use standard function keys. A shortcut reserved by macOS or another app is skipped. If F11 is unavailable, use the overlay button in the main window.
 
 Drag the overlay by its handle or nudge its position in settings. The dashboard and overlay sort skills by shortcut. To change a shortcut, open the profile editor, click a skill’s shortcut button, press one key, and save. Choosing a key assigned to another skill swaps the two assignments. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
 

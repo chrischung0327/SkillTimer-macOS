@@ -8,7 +8,7 @@ final class GlobalKeys {
     private var registrations: [EventHotKeyRef] = []
     private var action: ((Int) -> Void)?
 
-    func enable(skillKeys: [Int], action: @escaping (Int) -> Void) -> Int? {
+    func enable(skillKeys: [Int], action: @escaping (Int) -> Void) -> (active: Set<Int>, unavailable: [Int])? {
         disable()
         self.action = action
         let target = GetApplicationEventTarget()
@@ -25,23 +25,29 @@ final class GlobalKeys {
             DispatchQueue.main.async { owner.action?(index) }
             return noErr
         }, 1, &event, owner, &handler)
-        guard status == noErr else { return 0 }
+        guard status == noErr else {
+            disable()
+            return nil
+        }
 
+        var active = Set<Int>()
+        var unavailable: [Int] = []
         for number in skillKeys + ShortcutKey.commands {
             guard let code = ShortcutKey.virtualCode(for: number) else {
-                disable()
-                return number
+                unavailable.append(number)
+                continue
             }
             var registration: EventHotKeyRef?
             let key = EventHotKeyID(signature: Self.signature, id: UInt32(number))
             guard RegisterEventHotKey(UInt32(code), 0, key, target, UInt32(kEventHotKeyExclusive), &registration) == noErr,
                   let registration else {
-                disable()
-                return number
+                unavailable.append(number)
+                continue
             }
             registrations.append(registration)
+            active.insert(number)
         }
-        return nil
+        return (active, unavailable)
     }
 
     func disable() {

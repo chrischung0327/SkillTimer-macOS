@@ -6,6 +6,7 @@ final class Session: ObservableObject {
     @Published private(set) var preferences: Preferences
     @Published private(set) var readings: [UUID: TimerReading] = [:]
     @Published private(set) var liveKeys = false
+    @Published private(set) var unavailableKeys: [Int] = []
     @Published private(set) var overlayVisible = false
     @Published private(set) var paused = false
     @Published var notice: String?
@@ -102,20 +103,26 @@ final class Session: ObservableObject {
     }
 
     private func refreshKeys() {
+        unavailableKeys = []
         guard preferences.globalKeys, !editingProfile else {
             keys.disable()
             liveKeys = false
             return
         }
-        let conflict = keys.enable(skillKeys: profile.skills.map(\.key), action: { [weak self] key in
-            guard let self, self.liveKeys else { return }
+        guard let result = keys.enable(skillKeys: profile.skills.map(\.key), action: { [weak self] key in
+            guard let self, self.liveKeys, !self.unavailableKeys.contains(key) else { return }
             self.handleKey(key)
-        })
-        liveKeys = conflict == nil
-        if let conflict {
-            let title = profile.skills.first { $0.key == conflict }?.shortcutTitle ?? ShortcutKey.title(for: conflict)
-            notice = conflict == 0 ? "macOS 無法註冊快捷鍵。" : "「\(title)」無法註冊，可能已被其他 App 或系統使用。"
+        }) else {
+            liveKeys = false
+            notice = "macOS 無法註冊快捷鍵。"
+            return
         }
+        unavailableKeys = result.unavailable
+        liveKeys = !result.active.isEmpty
+    }
+
+    func shortcutTitle(for key: Int) -> String {
+        profile.skills.first { $0.key == key }?.shortcutTitle ?? ShortcutKey.title(for: key)
     }
 
     func handleKey(_ key: Int) {
