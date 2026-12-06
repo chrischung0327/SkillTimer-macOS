@@ -8,7 +8,7 @@
 
 ## 下載與安裝
 
-此分支記錄 1.4.2 的功能。下方的 GitHub Releases 連結目前提供公開版 1.2.0。要試用這個分支的版本，請參考「從原始碼編譯」。
+目前原始碼為 1.4.2。下方的 GitHub Releases 連結目前提供公開版 1.2.0。要試用 1.4.2，請參考「從原始碼編譯」。
 
 **[下載技能計時器（Apple 晶片 Mac）](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [查看版本資訊](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
@@ -57,7 +57,7 @@
 
 ## 回報問題與分支規則
 
-歡迎透過 GitHub Issues 回報問題或提出建議。`main` 是唯讀的發布分支，禁止任何人直接推送或合併 Pull Request。
+歡迎透過 GitHub Issues 回報問題或提出建議。開發時先建立分支，再透過 Pull Request 提交變更。只有專案維護者可以將 Pull Request 合併到 `main`，所有人都無法直接推送到 `main`。
 
 ## 致謝
 
@@ -79,7 +79,7 @@ Skill Timer is a native Mac app for tracking boss skills while you play. Start t
 
 ### Download and install
 
-This branch documents 1.4.2. The GitHub Releases link below currently provides the public 1.2.0 build. See “Build from source” to try the version on this branch.
+The current source version is 1.4.2. The GitHub Releases link below currently provides the public 1.2.0 build. See “Build from source” to try 1.4.2.
 
 **[Download Skill Timer for Apple silicon](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [Release notes](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
@@ -103,7 +103,7 @@ Each profile supports up to nine skills. Edit their names, durations, shortcuts,
 
 ### Feedback and branch policy
 
-Use GitHub Issues to report bugs or suggest improvements. The `main` release branch is read-only. Direct pushes and pull request merges are blocked for everyone.
+Use GitHub Issues to report bugs or suggest improvements. Start changes on a separate branch and open a pull request. Only the project maintainer can merge pull requests into `main`. Direct pushes to `main` are blocked for everyone.
 
 ### Credits
 
