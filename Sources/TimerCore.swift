@@ -67,7 +67,20 @@ struct Preferences: Codable, Equatable {
     var globalKeys = false
     var voice = true
     var compact = true
+    var overlaySizePercent: Int?
+    var overlayTransparencyPercent: Int?
     var overlayPosition: OverlayPosition?
+
+    static let overlaySizeRange = 60...180
+    static let overlayTransparencyRange = 0...90
+
+    var overlaySize: Int {
+        min(max(overlaySizePercent ?? (compact ? 100 : 130), Self.overlaySizeRange.lowerBound), Self.overlaySizeRange.upperBound)
+    }
+
+    var overlayTransparency: Int {
+        min(max(overlayTransparencyPercent ?? 5, Self.overlayTransparencyRange.lowerBound), Self.overlayTransparencyRange.upperBound)
+    }
 }
 
 struct TimerReading: Equatable {

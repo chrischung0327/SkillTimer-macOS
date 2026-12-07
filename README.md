@@ -37,6 +37,16 @@
 
 ## 怎麼用
 
+### 共用按鍵
+
+1. 在「編輯設定檔」為技能錄製按鍵，例如左 Shift 或右 Shift，再儲存。
+2. 從「快捷鍵模式」選擇「共用按鍵：選擇遊戲」。第一次使用時，請在「系統設定 → 隱私權與安全性 → 輸入監控」允許技能計時器。
+3. 在五秒內切到遊戲視窗。只有這個遊戲在前景時才會觸發計時，遊戲仍會收到同一次按鍵。按住不會重複啟動。
+
+共用按鍵使用 F10 暫停／繼續與 F11 重設。若習慣以專用快捷鍵操作，可以從同一選單切回「專用快捷鍵」。重新開啟程式後可重新選擇遊戲。
+
+### 專用快捷鍵
+
 先在主視窗選擇「啟用遊戲快捷鍵」，再切到遊戲。
 
 - **技能快捷鍵** 開始或重跑目前設定檔的個別計時器。預設可用 F1–F9，也能自行指定單鍵。
@@ -45,7 +55,7 @@
 
 啟用時，技能計時器會占用目前設定檔的技能快捷鍵、F10，以及可用的重設鍵。請避開遊戲或其他 App 正在使用的按鍵。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。如果 macOS 或其他 App 占用了某個快捷鍵，其他可用的按鍵仍會啟用。重設時會重新嘗試註冊先前無法使用的快捷鍵。使用主視窗按鈕顯示或隱藏浮動視窗。
 
-拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
+拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調，或即時調整視窗大小（60–180%）和背景透明度（0–90%）。技能名稱與倒數維持原有的清晰度。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
 
 ### 設定檔與語音提醒
 
@@ -89,11 +99,15 @@ See the [screenshots above](#介面截圖) for the main window and floating over
 
 ### In-game controls
 
+For shared keys, select **Shortcut Mode → Shared Keys: Choose Game** and switch to the game within five seconds. Allow Skill Timer in **System Settings → Privacy & Security → Input Monitoring** when prompted. Only the selected foreground app can trigger timers in this mode. The same press still reaches the game, and holding it triggers the timer once. To bind Shift, select the skill's shortcut and tap the left or right Shift key.
+
+For exclusive shortcut mode, use the controls below.
+
 - **Skill shortcuts** start or restart timers in the active profile. The defaults are F1–F9, and you can assign your own single keys.
 - **F10** pauses or resumes timers. **F11** resets all timers and clears pause. If F11 is occupied, the app uses **F12** when available. If both keys are occupied, use Reset All in the main window. Use the main window button to show or hide the overlay.
 - Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer reserves the keys assigned in the current profile, F10, and the available reset key. Choose keys your game or other apps can spare. If the top row controls media or brightness, hold Fn or use standard function keys. A shortcut reserved by macOS or another app is skipped. Reset All retries shortcuts that could not be registered.
 
-Drag the overlay by its handle or nudge its position in settings. The dashboard and overlay sort skills by shortcut. To change a shortcut, open the profile editor, click a skill’s shortcut button, press one key, and save. Choosing a key assigned to another skill swaps the two assignments. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
+Drag the overlay by its handle or nudge its position in settings. Use Overlay Settings to adjust size from 60–180% and background transparency from 0–90% while the overlay is visible. Text stays fully opaque. The dashboard and overlay sort skills by shortcut. To change a shortcut, open the profile editor, click a skill’s shortcut button, press one key, and save. Choosing a key assigned to another skill swaps the two assignments. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
 
 Each profile supports up to nine skills. Edit their names, durations, shortcuts, and modes, or import and export profiles as JSON. The app can load the matching six-skill profile from the earlier Mac port and saves its settings in `~/Library/Application Support/Skill Timer`.
 
@@ -119,6 +133,8 @@ open "build/Skill Timer.app"
 
 | 版本 | 更新內容 |
 | --- | --- |
+| **1.6.0** | 浮動視窗支援即時調整大小（60–180%）與背景透明度（0–90%）。技能名稱與倒數保持清晰，並納入先前預覽的共用按鍵。 |
+| **1.5.0 預覽** | 支援共用按鍵與左右 Shift。所選遊戲在前景時，同一次按鍵能操作遊戲並觸發計時。 |
 | **1.4.2** | 將「重設全部」移到 F11。F11 被占用時，若 F12 可用就會用它重設。浮動視窗由主視窗按鈕切換。重設時會解除暫停，並重新嘗試註冊先前無法使用的快捷鍵。 |
 | **1.4.1** | 單一快捷鍵被占用時，其他可用的快捷鍵仍會保持啟用。主視窗會列出無法使用的按鍵。 |
 | **1.4.0** | 每個設定檔都能自訂技能的單鍵快捷鍵。若按鍵已分配給另一個技能，兩個技能會交換快捷鍵。 |

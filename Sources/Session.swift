@@ -7,6 +7,8 @@ final class Session: ObservableObject {
     @Published private(set) var readings: [UUID: TimerReading] = [:]
     @Published private(set) var liveKeys = false
     @Published private(set) var unavailableKeys: [Int] = []
+    @Published private(set) var sharedGame: SharedKeyboard.Game?
+    @Published private(set) var gameSelectionCountdown: Int?
     @Published private(set) var overlayVisible = false
     @Published private(set) var paused = false
     @Published var notice: String?
@@ -20,6 +22,9 @@ final class Session: ObservableObject {
     private var timers = TimerCore()
     private var timer: Timer?
     private let keys = GlobalKeys()
+    private let sharedKeyboard = SharedKeyboard()
+    private var sharedEnabled = false
+    private var chooseGameTask: Task<Void, Never>?
     private let alerts = VoiceAlerts()
     private let clock = { ProcessInfo.processInfo.systemUptime }
     private var pauseStart: TimeInterval?
@@ -39,6 +44,8 @@ final class Session: ObservableObject {
 
     func finish() {
         timer?.invalidate()
+        chooseGameTask?.cancel()
+        sharedKeyboard.stop()
         keys.disable()
         alerts.stop()
         save()
@@ -101,9 +108,56 @@ final class Session: ObservableObject {
     }
 
     func setKeys(_ enabled: Bool) {
-        preferences.globalKeys = enabled
+        if sharedGame == nil { preferences.globalKeys = enabled }
+        else { sharedEnabled = enabled }
         refreshKeys()
         save()
+    }
+
+    func chooseSharedGame() {
+        guard gameSelectionCountdown == nil else { return }
+        guard CGPreflightListenEventAccess() || CGRequestListenEventAccess() else {
+            showInputMonitoringNotice()
+            return
+        }
+        gameSelectionCountdown = 5
+        refreshKeys()
+        chooseGameTask = Task { [weak self] in
+            for remaining in stride(from: 4, through: 0, by: -1) {
+                do { try await Task.sleep(for: .seconds(1)) }
+                catch { return }
+                guard let self else { return }
+                if remaining > 0 { self.gameSelectionCountdown = remaining }
+                else { self.finishChoosingGame() }
+            }
+        }
+    }
+
+    private func finishChoosingGame() {
+        gameSelectionCountdown = nil
+        chooseGameTask = nil
+        guard let game = SharedKeyboard.Game(NSWorkspace.shared.frontmostApplication) else {
+            refreshKeys()
+            notice = "找不到前景遊戲視窗。請重新選擇。"
+            return
+        }
+        sharedGame = game
+        sharedEnabled = true
+        preferences.globalKeys = false
+        refreshKeys()
+        save()
+    }
+
+    func useExclusiveKeys() {
+        guard gameSelectionCountdown == nil, sharedGame != nil else { return }
+        let enabled = liveKeys
+        sharedGame = nil
+        sharedEnabled = false
+        setKeys(enabled)
+    }
+
+    private func showInputMonitoringNotice() {
+        notice = "請在「系統設定 → 隱私權與安全性 → 輸入監控」允許技能計時器，重新開啟程式後再選擇遊戲。"
     }
 
     func setEditingProfile(_ editing: Bool) {
@@ -114,7 +168,29 @@ final class Session: ObservableObject {
 
     private func refreshKeys() {
         unavailableKeys = []
-        guard preferences.globalKeys, !editingProfile else {
+        sharedKeyboard.stop()
+        guard !editingProfile, gameSelectionCountdown == nil else {
+            keys.disable()
+            liveKeys = false
+            return
+        }
+        if let game = sharedGame {
+            keys.disable()
+            liveKeys = false
+            guard sharedEnabled else { return }
+            let gameKeys = Set(profile.skills.map(\.key) + [ShortcutKey.pause, ShortcutKey.reset])
+            switch sharedKeyboard.start(game: game, keys: gameKeys, action: { [weak self] in self?.handleKey($0) },
+                                        onDisabled: { [weak self] in
+                                            self?.liveKeys = false
+                                            self?.showInputMonitoringNotice()
+                                        }) {
+            case .active: liveKeys = true
+            case .permissionRequired: showInputMonitoringNotice()
+            case .unavailable: notice = "macOS 無法啟用共用按鍵。"
+            }
+            return
+        }
+        guard preferences.globalKeys else {
             keys.disable()
             liveKeys = false
             return
@@ -163,10 +239,11 @@ final class Session: ObservableObject {
         if let first = profile.skills.first { alerts.preview(first.name) }
     }
 
-    func setCompact(_ compact: Bool) {
-        preferences.compact = compact
-        save()
-    }
+    func setOverlaySize(_ percent: Int) { preferences.overlaySizePercent = percent }
+
+    func setOverlayTransparency(_ percent: Int) { preferences.overlayTransparencyPercent = percent }
+
+    func saveOverlayAppearance() { save() }
 
     func rememberOverlay(_ position: OverlayPosition) {
         guard preferences.overlayPosition != position else { return }

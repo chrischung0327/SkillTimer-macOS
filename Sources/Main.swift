@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         session.overlayMove = { [weak overlay] x, y in overlay?.nudge(x: x, y: y) }
         session.overlayReset = { [weak overlay] in overlay?.reset() }
         observation = session.$preferences
-            .map { "\($0.compact):\($0.selected):\($0.profiles.map { $0.skills.count })" }
+            .map { "\($0.overlaySize):\($0.selected):\($0.profiles.map { $0.skills.count })" }
             .removeDuplicates()
             .sink { [weak overlay] _ in DispatchQueue.main.async { overlay?.resize() } }
 

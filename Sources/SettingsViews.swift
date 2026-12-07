@@ -9,6 +9,7 @@ struct ProfileEditor: View {
     @State private var recordingSkill: UUID?
     @State private var keyMonitor: Any?
     @State private var shortcutNotice: String?
+    @State private var pendingShift: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -29,6 +30,7 @@ struct ProfileEditor: View {
                                     }.labelsHidden().frame(width: 115)
                                     Button(recordingSkill == id ? "按一下鍵盤…" : skill.shortcutTitle) {
                                         shortcutNotice = nil
+                                        pendingShift = nil
                                         recordingSkill = recordingSkill == id ? nil : id
                                     }
                                     .buttonStyle(CommandButton())
@@ -80,7 +82,7 @@ struct ProfileEditor: View {
         .background(Theme.surface).foregroundStyle(Theme.text)
         .onAppear {
             session.setEditingProfile(true)
-            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
                 guard let id = recordingSkill else { return event }
                 recordShortcut(event, for: id)
                 return nil
@@ -95,8 +97,28 @@ struct ProfileEditor: View {
         }
     }
     private func recordShortcut(_ event: NSEvent, for id: UUID) {
-        guard !event.isARepeat else { return }
-        guard let key = ShortcutKey.identifier(for: event) else {
+        let code = Int(event.keyCode)
+        let key: Int?
+        if event.type == .flagsChanged {
+            if let down = ShortcutKey.shiftIsDown(code: code, flags: UInt64(event.modifierFlags.rawValue)) {
+                if down {
+                    let otherModifiers: NSEvent.ModifierFlags = [.command, .option, .control]
+                    pendingShift = event.modifierFlags.intersection(otherModifiers).isEmpty ? code : nil
+                    return
+                }
+                guard pendingShift == code else { return }
+                pendingShift = nil
+                key = ShortcutKey.identifier(for: code)
+            } else {
+                pendingShift = nil
+                return
+            }
+        } else {
+            pendingShift = nil
+            guard !event.isARepeat else { return }
+            key = ShortcutKey.identifier(for: event)
+        }
+        guard let key else {
             shortcutNotice = "請按一個按鍵。快捷鍵不能使用組合鍵。"
             return
         }
@@ -105,7 +127,7 @@ struct ProfileEditor: View {
             return
         }
         recordingSkill = nil
-        shortcutNotice = nil
+        shortcutNotice = ShortcutKey.isShift(code) ? "Shift 需使用共用按鍵模式。" : nil
     }
 }
 
@@ -116,8 +138,12 @@ struct OverlaySettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("浮動視窗設定").font(.system(size: 22, weight: .semibold))
-            Toggle("精簡大小", isOn: Binding(get: { session.preferences.compact }, set: session.setCompact))
-                .toggleStyle(.checkbox)
+            percentSlider("視窗大小", value: session.preferences.overlaySize,
+                          range: Preferences.overlaySizeRange, set: session.setOverlaySize)
+            percentSlider("背景透明度", value: session.preferences.overlayTransparency,
+                          range: Preferences.overlayTransparencyRange, set: session.setOverlayTransparency)
+            Text("透明度越高，越容易看見視窗後方。技能名稱與秒數會保持清楚。")
+                .font(.system(size: 11)).foregroundStyle(Theme.muted)
             Text("微調位置").font(.system(size: 12, weight: .semibold))
             HStack {
                 nudge("arrow.left", label: "向左微調", x: -1, y: 0)
@@ -133,6 +159,22 @@ struct OverlaySettings: View {
             }
         }.padding(22).frame(width: 360)
             .background(Theme.surface).foregroundStyle(Theme.text)
+            .onDisappear { session.saveOverlayAppearance() }
+    }
+
+    private func percentSlider(_ label: String, value: Int, range: ClosedRange<Int>,
+                               set: @escaping (Int) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(label)
+                Spacer()
+                Text("\(value)%").monospacedDigit()
+            }
+            Slider(value: Binding(get: { Double(value) }, set: { set(Int($0)) }),
+                   in: Double(range.lowerBound)...Double(range.upperBound), step: 5) {
+                Text(label)
+            }.labelsHidden().accessibilityLabel(label)
+        }
     }
 
     private func nudge(_ icon: String, label: String, x: Int, y: Int) -> some View {

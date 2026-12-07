@@ -5,6 +5,16 @@ import Foundation
 @main
 struct Tests {
     static func main() throws {
+        var oldPreferences = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(Preferences(compact: false)))
+        assert(oldPreferences.overlaySize == 130 && oldPreferences.overlayTransparency == 5)
+        oldPreferences.overlaySizePercent = 175
+        oldPreferences.overlayTransparencyPercent = 60
+        let appearance = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(oldPreferences))
+        assert(appearance.overlaySize == 175 && appearance.overlayTransparency == 60)
+        oldPreferences.overlaySizePercent = 999
+        oldPreferences.overlayTransparencyPercent = -10
+        assert(oldPreferences.overlaySize == 180 && oldPreferences.overlayTransparency == 0)
+
         var core = TimerCore()
         let skill = Skill(name: "魅惑", seconds: 90, key: 1)
         core.start(skill, at: 100)
@@ -80,7 +90,15 @@ struct Tests {
         assert(numpadKey != ShortcutKey.identifier(for: kVK_ANSI_1))
         assert(ShortcutKey.identifier(for: kVK_F10) == ShortcutKey.pause)
         assert(!ShortcutKey.isSkillKey(ShortcutKey.pause))
-        assert(ShortcutKey.identifier(for: kVK_Shift) == nil)
+        let leftShift = ShortcutKey.identifier(for: kVK_Shift)!
+        let rightShift = ShortcutKey.identifier(for: kVK_RightShift)!
+        assert(leftShift != rightShift && ShortcutKey.isSkillKey(leftShift))
+        let bothShifts: UInt64 = CGEventFlags.maskShift.rawValue | 0x06
+        let rightOnly: UInt64 = CGEventFlags.maskShift.rawValue | 0x04
+        assert(ShortcutKey.shiftIsDown(code: kVK_Shift, flags: bothShifts) == true)
+        assert(ShortcutKey.shiftIsDown(code: kVK_Shift, flags: rightOnly) == false)
+        assert(ShortcutKey.shiftIsDown(code: kVK_RightShift, flags: rightOnly) == true)
+        assert(ShortcutKey.shiftIsDown(code: kVK_ANSI_G, flags: bothShifts) == nil)
         assert(ShortcutKey.virtualCode(for: customKey) == kVK_ANSI_G)
 
         var customProfile = Profile.starter

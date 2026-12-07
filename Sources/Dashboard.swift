@@ -80,6 +80,8 @@ struct Dashboard: View {
     }
 
     private var keyStatus: String {
+        if let count = session.gameSelectionCountdown { return "請切到遊戲視窗 · \(count) 秒" }
+        if session.sharedGame != nil { return session.liveKeys ? "共用按鍵已啟用" : "共用按鍵已停用" }
         guard session.liveKeys else { return "遊戲快捷鍵未啟用" }
         return session.unavailableKeys.isEmpty ? "遊戲快捷鍵已啟用" : "部分遊戲快捷鍵已啟用"
     }
@@ -93,7 +95,20 @@ struct Dashboard: View {
             Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
-            if session.unavailableKeys.isEmpty {
+                .disabled(session.gameSelectionCountdown != nil)
+            Menu {
+                Button("共用按鍵：選擇遊戲") { session.chooseSharedGame() }
+                Button("專用快捷鍵") { session.useExclusiveKeys() }.disabled(session.sharedGame == nil)
+            } label: {
+                Label("快捷鍵模式", systemImage: "keyboard")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .disabled(session.gameSelectionCountdown != nil)
+            if let game = session.sharedGame {
+                Text("遊戲：\(game.name)")
+                    .font(.system(size: 11)).foregroundStyle(Theme.muted)
+            } else if session.unavailableKeys.isEmpty {
                 Text("啟用期間，本程式會使用目前設定檔的技能鍵、F10 和 F11。")
                     .font(.system(size: 11)).foregroundStyle(Theme.muted)
             } else {
