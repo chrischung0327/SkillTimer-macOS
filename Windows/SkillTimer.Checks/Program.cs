@@ -5,6 +5,13 @@ static void Check(bool passed, string detail)
     if (!passed) throw new InvalidOperationException(detail);
 }
 
+Check(OverlayAppearance.Size(null, true) == 100 && OverlayAppearance.Size(null, false) == 130,
+    "Existing overlay sizes migrate to percentages.");
+Check(OverlayAppearance.Size(500, true) == 180 && OverlayAppearance.Size(0, true) == 60,
+    "Overlay scale stays within supported settings.");
+Check(OverlayAppearance.Transparency(48) == 48 && OverlayAppearance.Transparency(120) == 90 &&
+    OverlayAppearance.Transparency(-3) == 0, "Overlay transparency stays within supported settings.");
+
 var profile = Profile.Starter();
 var timers = new Timers();
 var a = profile.Skills[0];

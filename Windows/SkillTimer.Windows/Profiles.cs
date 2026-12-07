@@ -9,6 +9,8 @@ internal sealed class Preferences
     public Guid Active { get; set; }
     public bool Voice { get; set; } = true;
     public bool Compact { get; set; } = true;
+    public int? OverlaySizePercent { get; set; }
+    public int? OverlayTransparencyPercent { get; set; }
     public double? OverlayLeft { get; set; }
     public double? OverlayTop { get; set; }
 }

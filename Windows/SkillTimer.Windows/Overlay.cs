@@ -9,6 +9,7 @@ namespace SkillTimer;
 
 internal sealed partial class Overlay : Window
 {
+    private readonly Border panel;
     private readonly StackPanel row = new() { Orientation = Orientation.Horizontal };
     private readonly Dictionary<Guid, (TextBlock Value, Border Card)> fields = [];
 
@@ -25,7 +26,8 @@ internal sealed partial class Overlay : Window
         Topmost = true;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
-        Content = Ui.Card(row, padding: 1);
+        panel = Ui.Card(row, padding: 1);
+        Content = panel;
         SourceInitialized += (_, _) =>
         {
             nint handle = new WindowInteropHelper(this).Handle;
@@ -35,7 +37,20 @@ internal sealed partial class Overlay : Window
         };
     }
 
-    public void Rebuild(IEnumerable<Skill> skills, Profile profile, bool compact)
+    public void SetAppearance(int size, int transparency)
+    {
+        double scale = size / 100.0;
+        panel.LayoutTransform = new ScaleTransform(scale, scale);
+        double opacity = 1 - transparency / 100.0;
+        var fill = Ui.Panel.Clone();
+        fill.Opacity = opacity;
+        var border = Ui.Line.Clone();
+        border.Opacity = opacity;
+        panel.Background = fill;
+        panel.BorderBrush = border;
+    }
+
+    public void Rebuild(IEnumerable<Skill> skills, Profile profile)
     {
         row.Children.Clear();
         fields.Clear();
@@ -55,16 +70,16 @@ internal sealed partial class Overlay : Window
         foreach (var skill in skills)
         {
             var stack = new StackPanel();
-            var title = Ui.Label(skill.Name, compact ? 10 : 12,
+            var title = Ui.Label(skill.Name, 10,
                 Ui.SkillColor(profile.Skills.FindIndex(s => s.Id == skill.Id)));
-            var value = Ui.Label("", compact ? 16 : 21);
+            var value = Ui.Label("", 16);
             value.FontWeight = FontWeights.Bold;
             title.TextAlignment = value.TextAlignment = TextAlignment.Center;
             stack.Children.Add(title);
             stack.Children.Add(value);
             var card = new Border
             {
-                Width = compact ? 49 : 65, Child = stack, Padding = new Thickness(2, compact ? 4 : 7, 2, compact ? 4 : 7),
+                Width = 49, Child = stack, Padding = new Thickness(2, 4, 2, 4),
                 CornerRadius = new CornerRadius(5), BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent
             };
             row.Children.Add(card);

@@ -16,6 +16,7 @@ internal sealed class MainWindow : Window
     private readonly VoiceAlerts voice = new();
     private readonly Overlay overlay = new();
     private readonly DispatcherTimer tick = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private readonly DispatcherTimer appearanceSave = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly UniformGrid cards = new() { Columns = 3 };
     private readonly ComboBox profilePicker = new() { Width = 138, Margin = new Thickness(0, 0, 8, 0), DisplayMemberPath = "Name" };
@@ -87,15 +88,6 @@ internal sealed class MainWindow : Window
         controls.Children.Add(pause);
         controls.Children.Add(reset);
         controls.Children.Add(toggleOverlay);
-        var compact = new CheckBox { Content = "精簡大小", IsChecked = preferences.Compact,
-            Foreground = Ui.Text, Margin = new Thickness(4, 7, 10, 0) };
-        compact.Click += (_, _) =>
-        {
-            preferences.Compact = compact.IsChecked == true;
-            Rebuild();
-            Save();
-        };
-        controls.Children.Add(compact);
         var speech = new CheckBox { Content = "語音提醒", IsChecked = preferences.Voice, IsEnabled = voice.Available,
             Foreground = Ui.Text, Margin = new Thickness(0, 7, 8, 0) };
         speech.Click += (_, _) =>
@@ -122,6 +114,12 @@ internal sealed class MainWindow : Window
             BindKeys();
         }));
         bottom.Children.Add(keyModes);
+        var appearance = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        appearance.Children.Add(AppearanceSlider("浮動視窗大小", OverlayAppearance.Size(preferences.OverlaySizePercent, preferences.Compact),
+            OverlayAppearance.MinimumSize, OverlayAppearance.MaximumSize, value => preferences.OverlaySizePercent = value));
+        appearance.Children.Add(AppearanceSlider("背景透明度", OverlayAppearance.Transparency(preferences.OverlayTransparencyPercent),
+            OverlayAppearance.MinimumTransparency, OverlayAppearance.MaximumTransparency, value => preferences.OverlayTransparencyPercent = value));
+        bottom.Children.Add(appearance);
         bottom.Children.Add(status);
 
         root.Children.Add(new ScrollViewer { Content = cards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
@@ -136,6 +134,8 @@ internal sealed class MainWindow : Window
             hotkeys = new Hotkeys(this);
             sharedKeyboard = new SharedKeyboard(this);
         };
+        appearanceSave.Tick += (_, _) => SaveAppearance();
+        Closing += (_, _) => SaveAppearance();
         Closed += (_, _) =>
         {
             tick.Stop();
@@ -147,7 +147,46 @@ internal sealed class MainWindow : Window
         tick.Tick += (_, _) => Refresh();
         UpdateProfiles();
         Rebuild();
+        ApplyAppearance();
         tick.Start();
+    }
+
+    private StackPanel AppearanceSlider(string label, int initial, int min, int max, Action<int> update)
+    {
+        var control = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 14, 0) };
+        var title = Ui.Label(label, 12, Ui.Muted);
+        title.VerticalAlignment = VerticalAlignment.Center;
+        var slider = new Slider { Minimum = min, Maximum = max, Value = initial, Width = 124,
+            TickFrequency = 5, IsSnapToTickEnabled = true, SmallChange = 5, LargeChange = 10,
+            Margin = new Thickness(6, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(slider, label);
+        var percent = Ui.Label($"{initial}%", 12);
+        percent.Width = 38;
+        percent.VerticalAlignment = VerticalAlignment.Center;
+        slider.ValueChanged += (_, e) =>
+        {
+            int value = (int)e.NewValue;
+            update(value);
+            percent.Text = $"{value}%";
+            ApplyAppearance();
+            appearanceSave.Stop();
+            appearanceSave.Start();
+        };
+        control.Children.Add(title);
+        control.Children.Add(slider);
+        control.Children.Add(percent);
+        return control;
+    }
+
+    private void ApplyAppearance() => overlay.SetAppearance(
+        OverlayAppearance.Size(preferences.OverlaySizePercent, preferences.Compact),
+        OverlayAppearance.Transparency(preferences.OverlayTransparencyPercent));
+
+    private void SaveAppearance()
+    {
+        if (!appearanceSave.IsEnabled) return;
+        appearanceSave.Stop();
+        Save();
     }
 
     private IEnumerable<Skill> OrderedSkills() => Profile.Skills
@@ -186,7 +225,7 @@ internal sealed class MainWindow : Window
             cards.Children.Add(card);
             readings.Add(skill.Id, (value, state, start));
         }
-        overlay.Rebuild(skills, profile, preferences.Compact);
+        overlay.Rebuild(skills, profile);
         reset.Content = $"重設全部 · {Hotkeys.Title(profile.ResetKey)}";
         Refresh();
     }

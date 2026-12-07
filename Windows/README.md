@@ -4,11 +4,11 @@
 
 ## 開啟程式
 
-**[下載 Windows x64 預覽版](https://github.com/chrischung0327/SkillTimer-macOS/releases/download/windows-v0.2.0-preview/SkillTimer-Windows-x64-0.2.0-preview.zip)**
+**[下載 Windows x64 預覽版](https://github.com/chrischung0327/SkillTimer-macOS/releases/download/windows-v0.3.0-preview/SkillTimer-Windows-x64-0.3.0-preview.zip)**
 
 將 Windows x64 ZIP **整個解壓縮**，開啟資料夾內的 `SkillTimer.exe`。此套件內含 .NET 執行環境，適用於 64 位元 Windows 11。預覽版尚未簽署，浮動視窗、全域快捷鍵與語音仍待在 Windows 遊戲中實測。
 
-1. 開啟「顯示浮動視窗」，拖曳左側握把移動，或勾選「精簡大小」。
+1. 開啟「顯示浮動視窗」，拖曳左側握把移動。主視窗可即時調整大小（60–180%）及背景透明度（0–90%），技能名稱與秒數維持清晰。
 2. 點「共用按鍵：選擇遊戲」，在五秒內切到遊戲。共用按鍵只在所選遊戲位於前景時生效，遊戲也會照常收到同一個按鍵。
 3. 預設 **F1–F7** 啟動或重跑個別技能，**F10** 暫停或繼續，**F11** 重設全部。重設也會解除暫停。
 4. 在「編輯設定檔」點快捷鍵按鈕，按一下新按鍵再儲存。選到已使用的鍵會交換兩個動作。共用模式可指定左 Shift 或右 Shift，按住時只觸發一次。Windows 保留 F12。
