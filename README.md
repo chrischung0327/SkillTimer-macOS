@@ -4,7 +4,7 @@
 
 覺得好用的話，歡迎在這個 GitHub 頁面右上角點一下 **⭐ Star**。
 
-[English](#english)
+[English](#english) · [Windows 預覽版](Windows/README.md)
 
 ## 下載與安裝
 

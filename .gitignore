@@ -2,3 +2,6 @@
 /.swiftpm/
 /.build/
 .DS_Store
+
+/Windows/**/bin/
+/Windows/**/obj/
