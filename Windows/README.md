@@ -4,7 +4,9 @@
 
 ## 開啟程式
 
-將 Windows x64 ZIP **整個解壓縮**，開啟資料夾內的 `SkillTimer.exe`。此套件內含 .NET 執行環境，適用於 64 位元 Windows 11。預覽版尚未簽署。
+**[下載 Windows x64 預覽版](https://github.com/chrischung0327/SkillTimer-macOS/releases/download/windows-v0.1.0-preview/SkillTimer-Windows-x64-0.1.0-preview.zip)**
+
+將 Windows x64 ZIP **整個解壓縮**，開啟資料夾內的 `SkillTimer.exe`。此套件內含 .NET 執行環境，適用於 64 位元 Windows 11。預覽版尚未簽署，浮動視窗、全域快捷鍵與語音仍待在 Windows 遊戲中實測。
 
 1. 開啟「顯示浮動視窗」，拖曳左側握把移動，或勾選「精簡大小」。
 2. 開啟「啟用遊戲快捷鍵」，再切回遊戲。
