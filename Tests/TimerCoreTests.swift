@@ -80,7 +80,15 @@ struct Tests {
         assert(numpadKey != ShortcutKey.identifier(for: kVK_ANSI_1))
         assert(ShortcutKey.identifier(for: kVK_F10) == ShortcutKey.pause)
         assert(!ShortcutKey.isSkillKey(ShortcutKey.pause))
-        assert(ShortcutKey.identifier(for: kVK_Shift) == nil)
+        let leftShift = ShortcutKey.identifier(for: kVK_Shift)!
+        let rightShift = ShortcutKey.identifier(for: kVK_RightShift)!
+        assert(leftShift != rightShift && ShortcutKey.isSkillKey(leftShift))
+        let bothShifts: UInt64 = CGEventFlags.maskShift.rawValue | 0x06
+        let rightOnly: UInt64 = CGEventFlags.maskShift.rawValue | 0x04
+        assert(ShortcutKey.shiftIsDown(code: kVK_Shift, flags: bothShifts) == true)
+        assert(ShortcutKey.shiftIsDown(code: kVK_Shift, flags: rightOnly) == false)
+        assert(ShortcutKey.shiftIsDown(code: kVK_RightShift, flags: rightOnly) == true)
+        assert(ShortcutKey.shiftIsDown(code: kVK_ANSI_G, flags: bothShifts) == nil)
         assert(ShortcutKey.virtualCode(for: customKey) == kVK_ANSI_G)
 
         var customProfile = Profile.starter
