@@ -45,7 +45,7 @@
 
 啟用時，技能計時器會占用目前設定檔的技能快捷鍵、F10，以及可用的重設鍵。請避開遊戲或其他 App 正在使用的按鍵。如果鍵盤最上排平常是用來調亮度或音量，請按住 Fn 再按功能鍵。快捷鍵無須開啟「輸入監控」。如果 macOS 或其他 App 占用了某個快捷鍵，其他可用的按鍵仍會啟用。重設時會重新嘗試註冊先前無法使用的快捷鍵。使用主視窗按鈕顯示或隱藏浮動視窗。
 
-拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
+拖曳浮動視窗左側的握把就能移動，也能在「浮動視窗設定」逐點微調，或即時調整視窗大小（60–180%）和背景透明度（0–90%）。技能名稱與倒數維持原有的清晰度。如果浮動視窗被獨佔全螢幕的遊戲蓋住，可以改用視窗或無邊框視窗模式。
 
 ### 設定檔與語音提醒
 
@@ -93,7 +93,7 @@ See the [screenshots above](#介面截圖) for the main window and floating over
 - **F10** pauses or resumes timers. **F11** resets all timers and clears pause. If F11 is occupied, the app uses **F12** when available. If both keys are occupied, use Reset All in the main window. Use the main window button to show or hide the overlay.
 - Enable in-game hotkeys from the main window before switching to your game. While enabled, Skill Timer reserves the keys assigned in the current profile, F10, and the available reset key. Choose keys your game or other apps can spare. If the top row controls media or brightness, hold Fn or use standard function keys. A shortcut reserved by macOS or another app is skipped. Reset All retries shortcuts that could not be registered.
 
-Drag the overlay by its handle or nudge its position in settings. The dashboard and overlay sort skills by shortcut. To change a shortcut, open the profile editor, click a skill’s shortcut button, press one key, and save. Choosing a key assigned to another skill swaps the two assignments. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
+Drag the overlay by its handle or nudge its position in settings. Use Overlay Settings to adjust size from 60–180% and background transparency from 0–90% while the overlay is visible. Text stays fully opaque. The dashboard and overlay sort skills by shortcut. To change a shortcut, open the profile editor, click a skill’s shortcut button, press one key, and save. Choosing a key assigned to another skill swaps the two assignments. The skill names are color-coded, and the timer digits turn red in the final five seconds. Each skill has its own voice alert, and alerts can play simultaneously. If an exclusive fullscreen game covers the overlay, try windowed or borderless mode.
 
 Each profile supports up to nine skills. Edit their names, durations, shortcuts, and modes, or import and export profiles as JSON. The app can load the matching six-skill profile from the earlier Mac port and saves its settings in `~/Library/Application Support/Skill Timer`.
 
@@ -119,6 +119,7 @@ open "build/Skill Timer.app"
 
 | 版本 | 更新內容 |
 | --- | --- |
+| **1.6.0** | 浮動視窗支援即時調整大小（60–180%）與背景透明度（0–90%）。技能名稱與倒數保持清晰。 |
 | **1.4.2** | 將「重設全部」移到 F11。F11 被占用時，若 F12 可用就會用它重設。浮動視窗由主視窗按鈕切換。重設時會解除暫停，並重新嘗試註冊先前無法使用的快捷鍵。 |
 | **1.4.1** | 單一快捷鍵被占用時，其他可用的快捷鍵仍會保持啟用。主視窗會列出無法使用的按鍵。 |
 | **1.4.0** | 每個設定檔都能自訂技能的單鍵快捷鍵。若按鍵已分配給另一個技能，兩個技能會交換快捷鍵。 |

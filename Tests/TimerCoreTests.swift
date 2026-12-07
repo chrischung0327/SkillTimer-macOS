@@ -5,6 +5,16 @@ import Foundation
 @main
 struct Tests {
     static func main() throws {
+        var oldPreferences = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(Preferences(compact: false)))
+        assert(oldPreferences.overlaySize == 130 && oldPreferences.overlayTransparency == 5)
+        oldPreferences.overlaySizePercent = 175
+        oldPreferences.overlayTransparencyPercent = 60
+        let appearance = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(oldPreferences))
+        assert(appearance.overlaySize == 175 && appearance.overlayTransparency == 60)
+        oldPreferences.overlaySizePercent = 999
+        oldPreferences.overlayTransparencyPercent = -10
+        assert(oldPreferences.overlaySize == 180 && oldPreferences.overlayTransparency == 0)
+
         var core = TimerCore()
         let skill = Skill(name: "魅惑", seconds: 90, key: 1)
         core.start(skill, at: 100)

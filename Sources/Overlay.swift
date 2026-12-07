@@ -17,36 +17,37 @@ struct OverlayContent: View {
     @ObservedObject var session: Session
 
     var body: some View {
-        let compact = session.preferences.compact
+        let scale = CGFloat(session.preferences.overlaySize) / 100
+        let backgroundOpacity = 1 - Double(session.preferences.overlayTransparency) / 100
         HStack(spacing: 0) {
             Image(systemName: "line.3.horizontal")
-                .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
-                .frame(width: 25)
+                .font(.system(size: 11 * scale, weight: .semibold)).foregroundStyle(Theme.muted)
+                .frame(width: 25 * scale)
                 .frame(maxHeight: .infinity)
                 .overlay(DragControl())
             ForEach(session.profile.skillsByShortcut) { skill in
                 let reading = session.reading(skill)
                 let color = Theme.skillColor(at: session.profile.skills.firstIndex { $0.id == skill.id } ?? 0)
                 let urgent = reading.approaching
-                VStack(spacing: 2) {
-                    Text(skill.name).font(.system(size: compact ? 10 : 12, weight: .medium)).lineLimit(1)
+                VStack(spacing: 2 * scale) {
+                    Text(skill.name).font(.system(size: 10 * scale, weight: .medium)).lineLimit(1)
                         .foregroundStyle(color)
-                    Text(timeString(reading.seconds)).font(.system(size: compact ? 16 : 21, weight: .bold, design: .rounded))
+                    Text(timeString(reading.seconds)).font(.system(size: 16 * scale, weight: .bold, design: .rounded))
                         .monospacedDigit().foregroundStyle(urgent ? Theme.urgency : Theme.text)
                 }
-                .frame(width: compact ? 47 : 62)
-                .padding(.vertical, compact ? 5 : 8)
-                .overlay(alignment: .leading) { Rectangle().fill(Theme.line).frame(width: 1).padding(.vertical, 6) }
+                .frame(width: 47 * scale)
+                .padding(.vertical, 5 * scale)
+                .overlay(alignment: .leading) { Rectangle().fill(Theme.line).frame(width: 1).padding(.vertical, 6 * scale) }
                 .overlay {
                     if urgent {
-                        RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.urgency, lineWidth: 1)
-                            .padding(2).allowsHitTesting(false)
+                        RoundedRectangle(cornerRadius: 6 * scale).strokeBorder(Theme.urgency, lineWidth: 1)
+                            .padding(2 * scale).allowsHitTesting(false)
                     }
                 }
             }
         }
-        .background(Theme.surface.opacity(0.96), in: RoundedRectangle(cornerRadius: 12))
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line) }
+        .background(Theme.surface.opacity(backgroundOpacity), in: RoundedRectangle(cornerRadius: 12 * scale))
+        .overlay { RoundedRectangle(cornerRadius: 12 * scale).strokeBorder(Theme.line.opacity(backgroundOpacity)) }
         .fixedSize()
         .environment(\.colorScheme, .dark)
     }
@@ -99,6 +100,7 @@ final class OverlayPanel: NSObject, NSWindowDelegate {
         panel.setContentSize(fitting)
         panel.setFrameTopLeftPoint(NSPoint(x: current.minX, y: current.maxY))
         moving = false
+        if panel.isVisible { place(x: current.minX, y: current.maxY) }
     }
 
     func nudge(x: Int, y: Int) {

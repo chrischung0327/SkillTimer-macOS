@@ -116,8 +116,12 @@ struct OverlaySettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("浮動視窗設定").font(.system(size: 22, weight: .semibold))
-            Toggle("精簡大小", isOn: Binding(get: { session.preferences.compact }, set: session.setCompact))
-                .toggleStyle(.checkbox)
+            percentSlider("視窗大小", value: session.preferences.overlaySize,
+                          range: Preferences.overlaySizeRange, set: session.setOverlaySize)
+            percentSlider("背景透明度", value: session.preferences.overlayTransparency,
+                          range: Preferences.overlayTransparencyRange, set: session.setOverlayTransparency)
+            Text("透明度越高，越容易看見視窗後方。技能名稱與秒數會保持清楚。")
+                .font(.system(size: 11)).foregroundStyle(Theme.muted)
             Text("微調位置").font(.system(size: 12, weight: .semibold))
             HStack {
                 nudge("arrow.left", label: "向左微調", x: -1, y: 0)
@@ -133,6 +137,22 @@ struct OverlaySettings: View {
             }
         }.padding(22).frame(width: 360)
             .background(Theme.surface).foregroundStyle(Theme.text)
+            .onDisappear { session.saveOverlayAppearance() }
+    }
+
+    private func percentSlider(_ label: String, value: Int, range: ClosedRange<Int>,
+                               set: @escaping (Int) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(label)
+                Spacer()
+                Text("\(value)%").monospacedDigit()
+            }
+            Slider(value: Binding(get: { Double(value) }, set: { set(Int($0)) }),
+                   in: Double(range.lowerBound)...Double(range.upperBound), step: 5) {
+                Text(label)
+            }.labelsHidden().accessibilityLabel(label)
+        }
     }
 
     private func nudge(_ icon: String, label: String, x: Int, y: Int) -> some View {

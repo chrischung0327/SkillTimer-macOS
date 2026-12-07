@@ -163,10 +163,11 @@ final class Session: ObservableObject {
         if let first = profile.skills.first { alerts.preview(first.name) }
     }
 
-    func setCompact(_ compact: Bool) {
-        preferences.compact = compact
-        save()
-    }
+    func setOverlaySize(_ percent: Int) { preferences.overlaySizePercent = percent }
+
+    func setOverlayTransparency(_ percent: Int) { preferences.overlayTransparencyPercent = percent }
+
+    func saveOverlayAppearance() { save() }
 
     func rememberOverlay(_ position: OverlayPosition) {
         guard preferences.overlayPosition != position else { return }
