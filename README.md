@@ -131,6 +131,18 @@ open "build/Skill Timer.app"
 
 ## 開發紀錄 · Dev log
 
+### macOS 正式發布 · Production releases
+
+日期以台灣時間為準。
+
+| 發布日期 | 版本 | 主要更新 |
+| --- | --- | --- |
+| 2026-12-08 | [1.6.0](https://github.com/chrischung0327/SkillTimer-macOS/releases/tag/v1.6.0) | 浮動視窗大小與背景透明度可即時調整，並納入共用按鍵。 |
+| 2026-12-07 | [1.4.2](https://github.com/chrischung0327/SkillTimer-macOS/releases/tag/v1.4.2) | 自訂單鍵、九個技能計時器，以及重設後重新註冊快捷鍵。 |
+| 2026-12-06 | [1.2.0](https://github.com/chrischung0327/SkillTimer-macOS/releases/tag/v1.2.0) | 首個 macOS 公開下載版。 |
+
+### 版本變更 · Version history
+
 | 版本 | 更新內容 |
 | --- | --- |
 | **1.6.0** | 浮動視窗支援即時調整大小（60–180%）與背景透明度（0–90%）。技能名稱與倒數保持清晰，並納入先前預覽的共用按鍵。 |
