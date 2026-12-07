@@ -8,8 +8,6 @@
 
 ## 下載與安裝
 
-目前原始碼為 1.4.2。下方的 GitHub Releases 連結目前提供公開版 1.2.0。要試用 1.4.2，請參考「從原始碼編譯」。
-
 **[下載技能計時器（Apple 晶片 Mac）](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [查看版本資訊](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
 適用於搭載 Apple 晶片（M 系列）的 Mac，需要 macOS 14 或更新版本。
@@ -78,8 +76,6 @@ open "build/Skill Timer.app"
 Skill Timer is a native Mac app for tracking boss skills while you play. Start timers with global hotkeys, watch them in a floating overlay, and hear a short Taiwan Mandarin reminder five seconds before each skill is due. If you find it useful, click **⭐ Star** at the top right of this GitHub page.
 
 ### Download and install
-
-The current source version is 1.4.2. The GitHub Releases link below currently provides the public 1.2.0 build. See “Build from source” to try 1.4.2.
 
 **[Download Skill Timer for Apple silicon](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest/download/SkillTimer-macOS-arm64.zip)** · [Release notes](https://github.com/chrischung0327/SkillTimer-macOS/releases/latest)
 
