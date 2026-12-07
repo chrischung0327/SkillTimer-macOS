@@ -51,7 +51,7 @@ final class GlobalKeys {
 
     private func register(_ number: Int) -> Bool {
         if registrations[number] != nil { return true }
-        guard let code = ShortcutKey.virtualCode(for: number) else { return false }
+        guard let code = ShortcutKey.virtualCode(for: number), !ShortcutKey.isShift(code) else { return false }
         var registration: EventHotKeyRef?
         let key = EventHotKeyID(signature: Self.signature, id: UInt32(number))
         guard RegisterEventHotKey(UInt32(code), 0, key, GetApplicationEventTarget(),

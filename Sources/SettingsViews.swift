@@ -9,6 +9,7 @@ struct ProfileEditor: View {
     @State private var recordingSkill: UUID?
     @State private var keyMonitor: Any?
     @State private var shortcutNotice: String?
+    @State private var pendingShift: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -29,6 +30,7 @@ struct ProfileEditor: View {
                                     }.labelsHidden().frame(width: 115)
                                     Button(recordingSkill == id ? "按一下鍵盤…" : skill.shortcutTitle) {
                                         shortcutNotice = nil
+                                        pendingShift = nil
                                         recordingSkill = recordingSkill == id ? nil : id
                                     }
                                     .buttonStyle(CommandButton())
@@ -80,7 +82,7 @@ struct ProfileEditor: View {
         .background(Theme.surface).foregroundStyle(Theme.text)
         .onAppear {
             session.setEditingProfile(true)
-            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
                 guard let id = recordingSkill else { return event }
                 recordShortcut(event, for: id)
                 return nil
@@ -95,8 +97,28 @@ struct ProfileEditor: View {
         }
     }
     private func recordShortcut(_ event: NSEvent, for id: UUID) {
-        guard !event.isARepeat else { return }
-        guard let key = ShortcutKey.identifier(for: event) else {
+        let code = Int(event.keyCode)
+        let key: Int?
+        if event.type == .flagsChanged {
+            if let down = ShortcutKey.shiftIsDown(code: code, flags: UInt64(event.modifierFlags.rawValue)) {
+                if down {
+                    let otherModifiers: NSEvent.ModifierFlags = [.command, .option, .control]
+                    pendingShift = event.modifierFlags.intersection(otherModifiers).isEmpty ? code : nil
+                    return
+                }
+                guard pendingShift == code else { return }
+                pendingShift = nil
+                key = ShortcutKey.identifier(for: code)
+            } else {
+                pendingShift = nil
+                return
+            }
+        } else {
+            pendingShift = nil
+            guard !event.isARepeat else { return }
+            key = ShortcutKey.identifier(for: event)
+        }
+        guard let key else {
             shortcutNotice = "請按一個按鍵。快捷鍵不能使用組合鍵。"
             return
         }
@@ -105,7 +127,7 @@ struct ProfileEditor: View {
             return
         }
         recordingSkill = nil
-        shortcutNotice = nil
+        shortcutNotice = ShortcutKey.isShift(code) ? "Shift 需使用共用按鍵模式。" : nil
     }
 }
 

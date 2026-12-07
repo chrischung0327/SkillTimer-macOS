@@ -15,7 +15,7 @@ enum ShortcutKey {
     // Keep the saved F1–F12 identifiers compatible with earlier releases.
     private static let customOffset = 256
     private static let excludedCodes = [
-        kVK_Command, kVK_RightCommand, kVK_Shift, kVK_RightShift, kVK_Option, kVK_RightOption,
+        kVK_Command, kVK_RightCommand, kVK_Option, kVK_RightOption,
         kVK_Control, kVK_RightControl, kVK_CapsLock, kVK_Function, kVK_VolumeUp, kVK_VolumeDown, kVK_Mute
     ]
 
@@ -41,6 +41,15 @@ enum ShortcutKey {
         !commands.contains(key) && virtualCode(for: key) != nil
     }
 
+    static func isShift(_ code: Int) -> Bool { code == kVK_Shift || code == kVK_RightShift }
+
+    static func shiftIsDown(code: Int, flags: UInt64) -> Bool? {
+        guard isShift(code) else { return nil }
+        // Device-specific Shift flags from IOKit distinguish the two physical keys.
+        let mask: UInt64 = code == kVK_Shift ? 0x02 : 0x04
+        return flags & mask != 0
+    }
+
     static func isFunctionKey(_ key: Int) -> Bool { (1...functionCodes.count).contains(key) }
 
     static func title(for key: Int, customLabel: String? = nil) -> String {
@@ -50,6 +59,8 @@ enum ShortcutKey {
 
     static func label(for event: NSEvent) -> String? {
         switch Int(event.keyCode) {
+        case kVK_Shift: return "左 Shift"
+        case kVK_RightShift: return "右 Shift"
         case kVK_Space: return "空白鍵"
         case kVK_Return: return "Return"
         case kVK_ANSI_KeypadEnter: return "數字區 Enter"
