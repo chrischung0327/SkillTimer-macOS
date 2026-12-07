@@ -169,7 +169,8 @@ internal sealed class ProfileEditor : Window
         }
         string key = e.Key.ToString();
         int virtualKey = Hotkeys.VirtualKey(key);
-        if (Keyboard.Modifiers != ModifierKeys.None || virtualKey == 0)
+        bool singleShift = Hotkeys.IsShift(virtualKey) && Keyboard.Modifiers is ModifierKeys.Shift or ModifierKeys.None;
+        if ((!singleShift && Keyboard.Modifiers != ModifierKeys.None) || virtualKey == 0)
         {
             status.Text = "請選擇可使用的單鍵。Windows 保留 F12。";
             return;
@@ -183,7 +184,8 @@ internal sealed class ProfileEditor : Window
         }
         recording.Tag = key;
         FinishCapture();
-        status.Text = occupied is null ? "已設定快捷鍵。儲存後生效。" : "兩個動作的快捷鍵已交換。";
+        status.Text = singleShift ? "Shift 需使用共用按鍵模式。" :
+            occupied is null ? "已設定快捷鍵。儲存後生效。" : "兩個動作的快捷鍵已交換。";
     }
 
     private void Save()

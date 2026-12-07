@@ -23,6 +23,9 @@ internal sealed class MainWindow : Window
     private readonly Dictionary<Guid, (TextBlock Value, TextBlock State, Button Start)> readings = [];
     private readonly Button toggleKeys, pause, reset, toggleOverlay;
     private Hotkeys? hotkeys;
+    private SharedKeyboard? sharedKeyboard;
+    private string? game;
+    private bool choosingGame;
     private bool keysEnabled;
     private bool updatingProfiles;
 
@@ -110,6 +113,15 @@ internal sealed class MainWindow : Window
         }
         status.Margin = new Thickness(0, 7, 0, 0);
         status.TextWrapping = TextWrapping.Wrap;
+        var keyModes = new WrapPanel { Margin = new Thickness(0, 7, 0, 0) };
+        keyModes.Children.Add(Ui.Button("共用按鍵：選擇遊戲", ChooseGame));
+        keyModes.Children.Add(Ui.Button("專用快捷鍵", () =>
+        {
+            if (choosingGame) return;
+            game = null;
+            BindKeys();
+        }));
+        bottom.Children.Add(keyModes);
         bottom.Children.Add(status);
 
         root.Children.Add(new ScrollViewer { Content = cards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
@@ -119,10 +131,15 @@ internal sealed class MainWindow : Window
             preferences.OverlayTop = top;
             Save();
         };
-        SourceInitialized += (_, _) => hotkeys = new Hotkeys(this);
+        SourceInitialized += (_, _) =>
+        {
+            hotkeys = new Hotkeys(this);
+            sharedKeyboard = new SharedKeyboard(this);
+        };
         Closed += (_, _) =>
         {
             tick.Stop();
+            sharedKeyboard?.Dispose();
             hotkeys?.Dispose();
             voice.Dispose();
             overlay.Close();
@@ -221,7 +238,7 @@ internal sealed class MainWindow : Window
     private void ResetAll()
     {
         ResetTimers();
-        if (keysEnabled && unavailableKeys.Count > 0 && hotkeys is not null)
+        if (game is null && keysEnabled && unavailableKeys.Count > 0 && hotkeys is not null)
             ShowKeyStatus(hotkeys.RetryUnavailable());
     }
 
@@ -229,11 +246,58 @@ internal sealed class MainWindow : Window
 
     private void BindKeys()
     {
-        if (hotkeys is null) return;
+        if (hotkeys is null || choosingGame) return;
         var profile = Profile;
         var bindings = profile.Skills.Select(skill => (skill.Key, (Action)(() => Start(skill))))
             .Append((profile.PauseKey, TogglePause)).Append((profile.ResetKey, ResetAll));
-        ShowKeyStatus(hotkeys.Bind(keysEnabled ? bindings : []));
+        sharedKeyboard?.Stop();
+        if (game is null)
+        {
+            ShowKeyStatus(hotkeys.Bind(keysEnabled ? bindings : []));
+            return;
+        }
+
+        hotkeys.Bind([]);
+        unavailableKeys = [];
+        if (keysEnabled && sharedKeyboard?.Start(game, bindings) != true)
+        {
+            keysEnabled = false;
+            toggleKeys.Content = "啟用遊戲快捷鍵";
+            status.Text = "Windows 無法啟用共用按鍵。";
+            return;
+        }
+        toggleKeys.Content = keysEnabled ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵";
+        status.Text = keysEnabled ? $"共用按鍵已啟用 · {game}" : $"共用按鍵已停用 · {game}";
+    }
+
+    private async void ChooseGame()
+    {
+        if (choosingGame) return;
+        choosingGame = true;
+        SuspendKeys();
+        for (int remaining = 5; remaining > 0; remaining--)
+        {
+            status.Text = $"請切到遊戲視窗 · {remaining} 秒";
+            await Task.Delay(1000);
+        }
+        if (!IsLoaded) return;
+        string? selected = SharedKeyboard.ForegroundGame();
+        choosingGame = false;
+        if (selected is null)
+        {
+            BindKeys();
+            status.Text = "找不到前景遊戲視窗。請重新選擇。";
+            return;
+        }
+        game = selected;
+        keysEnabled = true;
+        BindKeys();
+    }
+
+    private void SuspendKeys()
+    {
+        hotkeys?.Bind([]);
+        sharedKeyboard?.Stop();
     }
 
     private void ShowKeyStatus(IReadOnlyList<string> unavailable)
@@ -269,7 +333,8 @@ internal sealed class MainWindow : Window
 
     private void Edit(Profile profile)
     {
-        hotkeys?.Bind([]);
+        if (choosingGame) return;
+        SuspendKeys();
         try
         {
             var editor = new ProfileEditor(profile) { Owner = this };
@@ -301,7 +366,8 @@ internal sealed class MainWindow : Window
 
     private void Import()
     {
-        hotkeys?.Bind([]);
+        if (choosingGame) return;
+        SuspendKeys();
         try
         {
             var dialog = new OpenFileDialog { Filter = "JSON (*.json)|*.json" };
@@ -317,7 +383,8 @@ internal sealed class MainWindow : Window
 
     private void Export()
     {
-        hotkeys?.Bind([]);
+        if (choosingGame) return;
+        SuspendKeys();
         try
         {
             var dialog = new SaveFileDialog { Filter = "JSON (*.json)|*.json", FileName = "SkillTimer.json" };

@@ -4,17 +4,17 @@
 
 ## 開啟程式
 
-**[下載 Windows x64 預覽版](https://github.com/chrischung0327/SkillTimer-macOS/releases/download/windows-v0.1.0-preview/SkillTimer-Windows-x64-0.1.0-preview.zip)**
+**[下載 Windows x64 預覽版](https://github.com/chrischung0327/SkillTimer-macOS/releases/download/windows-v0.2.0-preview/SkillTimer-Windows-x64-0.2.0-preview.zip)**
 
 將 Windows x64 ZIP **整個解壓縮**，開啟資料夾內的 `SkillTimer.exe`。此套件內含 .NET 執行環境，適用於 64 位元 Windows 11。預覽版尚未簽署，浮動視窗、全域快捷鍵與語音仍待在 Windows 遊戲中實測。
 
 1. 開啟「顯示浮動視窗」，拖曳左側握把移動，或勾選「精簡大小」。
-2. 開啟「啟用遊戲快捷鍵」，再切回遊戲。
+2. 點「共用按鍵：選擇遊戲」，在五秒內切到遊戲。共用按鍵只在所選遊戲位於前景時生效，遊戲也會照常收到同一個按鍵。
 3. 預設 **F1–F7** 啟動或重跑個別技能，**F10** 暫停或繼續，**F11** 重設全部。重設也會解除暫停。
-4. 在「編輯設定檔」點快捷鍵按鈕，按一下新按鍵再儲存。選到已使用的鍵會交換兩個動作。Windows 保留 F12。
+4. 在「編輯設定檔」點快捷鍵按鈕，按一下新按鍵再儲存。選到已使用的鍵會交換兩個動作。共用模式可指定左 Shift 或右 Shift，按住時只觸發一次。Windows 保留 F12。
 5. 語音需要 Windows 可用的繁體中文語音。若主視窗提示找不到，就先在 Windows 語音設定新增對應語音。
 
-啟用的單鍵快捷鍵會被程式占用，請避開遊戲正在使用的按鍵。主視窗會列出無法註冊的快捷鍵。全螢幕遊戲若遮住浮動視窗，可用無邊框視窗模式。
+若選擇「專用快捷鍵」，程式會占用指定的按鍵，並列出無法註冊的按鍵。每次重新開啟程式後可重新選擇遊戲。全螢幕遊戲若遮住浮動視窗，可用無邊框視窗模式。
 
 「匯入」接受 Windows 版 JSON 與可轉換快捷鍵的 macOS 版 JSON。若 Windows 版無法轉換 Mac 的鍵，先在 Mac 以功能鍵儲存並重新匯出。
 

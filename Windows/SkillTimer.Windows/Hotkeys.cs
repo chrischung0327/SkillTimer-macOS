@@ -35,7 +35,8 @@ internal sealed partial class Hotkeys : IDisposable
             do { nextId = nextId % 0xBFFF + 1; }
             while (actions.ContainsKey(nextId));
 
-            if (RegisterHotKey(source.Handle, nextId, NoRepeat, (uint)VirtualKey(binding.Key)))
+            int key = VirtualKey(binding.Key);
+            if (!IsShift(key) && RegisterHotKey(source.Handle, nextId, NoRepeat, (uint)key))
                 actions.Add(nextId, binding.Action);
             else
                 unavailable.Add(binding);
@@ -51,17 +52,21 @@ internal sealed partial class Hotkeys : IDisposable
             return 0;
         return key switch
         {
+            Key.LeftShift => 0xA0,
+            Key.RightShift => 0xA1,
             Key.None or Key.System or Key.ImeProcessed or Key.DeadCharProcessed or Key.F12 or
-            Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or
+            Key.LeftCtrl or Key.RightCtrl or
             Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin or Key.CapsLock or Key.Escape => 0,
             _ => KeyInterop.VirtualKeyFromKey(key)
         };
     }
 
+    public static bool IsShift(int key) => key is 0xA0 or 0xA1;
+
     public static string Title(string key) =>
         key switch
         {
-            "Space" => "空白鍵",
+            "Space" => "空白鍵", "LeftShift" => "左 Shift", "RightShift" => "右 Shift",
             "Up" => "↑", "Down" => "↓", "Left" => "←", "Right" => "→",
             _ => key.StartsWith("NumPad", StringComparison.Ordinal) ? "數字區 " + key[6..] :
                 key.Length == 2 && key[0] == 'D' && char.IsAsciiDigit(key[1]) ? key[1..] : key
