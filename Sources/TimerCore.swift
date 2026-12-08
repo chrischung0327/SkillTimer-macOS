@@ -61,15 +61,35 @@ struct OverlayPosition: Codable, Equatable {
     var y: Double
 }
 
+enum ShortcutMode: String, Codable { case shared, exclusive }
+
+struct SharedGame: Codable, Equatable {
+    let name: String
+    let identityURL: URL?
+    let bundleIdentifier: String?
+
+    func matches(url: URL?, bundle: String?) -> Bool {
+        if let identityURL { return url?.standardizedFileURL == identityURL }
+        return bundleIdentifier != nil && bundleIdentifier == bundle
+    }
+}
+
 struct Preferences: Codable, Equatable {
     var profiles = [Profile.starter]
     var selected = Profile.starter.id
     var globalKeys = false
+    var shortcutMode: ShortcutMode?
+    var sharedGame: SharedGame?
     var voice = true
     var compact = true
     var overlaySizePercent: Int?
     var overlayTransparencyPercent: Int?
     var overlayPosition: OverlayPosition?
+
+    var effectiveShortcutMode: ShortcutMode { shortcutMode ?? .shared }
+
+    // Older settings only indicate that exclusive shortcuts were enabled in the old UI.
+    var shortcutsRequested: Bool { shortcutMode != nil && globalKeys }
 
     static let overlaySizeRange = 60...180
     static let overlayTransparencyRange = 0...90

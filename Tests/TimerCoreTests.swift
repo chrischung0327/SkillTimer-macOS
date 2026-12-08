@@ -15,6 +15,20 @@ struct Tests {
         oldPreferences.overlayTransparencyPercent = -10
         assert(oldPreferences.overlaySize == 180 && oldPreferences.overlayTransparency == 0)
 
+        let legacyKeys = Preferences(globalKeys: true)
+        let migratedKeys = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(legacyKeys))
+        assert(migratedKeys.effectiveShortcutMode == .shared && !migratedKeys.shortcutsRequested)
+        let url = URL(fileURLWithPath: "/Applications/Test Game.app")
+        let target = SharedGame(name: "Test Game", identityURL: url, bundleIdentifier: "example.game")
+        let sharedKeys = Preferences(globalKeys: true, shortcutMode: .shared, sharedGame: target)
+        let restoredKeys = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(sharedKeys))
+        assert(restoredKeys.shortcutsRequested && restoredKeys.sharedGame == target)
+        assert(restoredKeys.sharedGame?.matches(url: url, bundle: "example.game") == true)
+        assert(restoredKeys.sharedGame?.matches(url: URL(fileURLWithPath: "/Applications/Other.app"),
+                                                 bundle: "example.game") == false)
+        assert(Preferences(globalKeys: true, shortcutMode: .exclusive).shortcutsRequested)
+        assert(!Preferences(globalKeys: false, shortcutMode: .shared, sharedGame: target).shortcutsRequested)
+
         var core = TimerCore()
         let skill = Skill(name: "魅惑", seconds: 90, key: 1)
         core.start(skill, at: 100)

@@ -3,39 +3,17 @@ import CoreGraphics
 
 @MainActor
 final class SharedKeyboard {
-    struct Game {
-        let name: String
-        private let url: URL?
-        private let bundle: String?
-        private let pid: pid_t
-
-        init?(_ app: NSRunningApplication?) {
-            guard let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
-            name = app.localizedName ?? app.bundleIdentifier ?? "遊戲"
-            url = app.bundleURL?.standardizedFileURL
-            bundle = app.bundleIdentifier
-            pid = app.processIdentifier
-        }
-
-        func matches(_ app: NSRunningApplication?) -> Bool {
-            guard let app else { return false }
-            if let url { return app.bundleURL?.standardizedFileURL == url }
-            if let bundle { return app.bundleIdentifier == bundle }
-            return app.processIdentifier == pid
-        }
-    }
-
     enum Status { case active, permissionRequired, unavailable }
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var keys: Set<Int> = []
     private var pressed: Set<Int> = []
-    private var game: Game?
+    private var game: SharedGame?
     private var action: ((Int) -> Void)?
     private var onDisabled: (() -> Void)?
 
-    func start(game: Game, keys: Set<Int>, action: @escaping (Int) -> Void,
+    func start(game: SharedGame, keys: Set<Int>, action: @escaping (Int) -> Void,
                onDisabled: @escaping () -> Void) -> Status {
         stop()
         guard CGPreflightListenEventAccess() || CGRequestListenEventAccess() else { return .permissionRequired }
@@ -104,12 +82,28 @@ final class SharedKeyboard {
         }
         guard down else { pressed.remove(key); return }
         guard pressed.insert(key).inserted,
-              game?.matches(NSWorkspace.shared.frontmostApplication) == true else { return }
+              game?.isForeground == true else { return }
         // Run the timer action outside the event-tap callback.
         DispatchQueue.main.async { [weak self] in
             guard let self, self.keys.contains(key),
-                  self.game?.matches(NSWorkspace.shared.frontmostApplication) == true else { return }
+                  self.game?.isForeground == true else { return }
             self.action?(key)
         }
+    }
+}
+
+extension SharedGame {
+    @MainActor static func foreground() -> SharedGame? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
+        let url = (app.bundleURL ?? app.executableURL)?.standardizedFileURL
+        guard url != nil || app.bundleIdentifier != nil else { return nil }
+        return SharedGame(name: app.localizedName ?? app.bundleIdentifier ?? "遊戲", identityURL: url,
+                          bundleIdentifier: app.bundleIdentifier)
+    }
+
+    @MainActor var isForeground: Bool {
+        guard let app = NSWorkspace.shared.frontmostApplication else { return false }
+        return matches(url: app.bundleURL ?? app.executableURL, bundle: app.bundleIdentifier)
     }
 }

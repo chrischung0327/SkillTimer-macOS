@@ -7,7 +7,6 @@ final class Session: ObservableObject {
     @Published private(set) var readings: [UUID: TimerReading] = [:]
     @Published private(set) var liveKeys = false
     @Published private(set) var unavailableKeys: [Int] = []
-    @Published private(set) var sharedGame: SharedKeyboard.Game?
     @Published private(set) var gameSelectionCountdown: Int?
     @Published private(set) var overlayVisible = false
     @Published private(set) var paused = false
@@ -18,12 +17,13 @@ final class Session: ObservableObject {
     var overlayReset: (() -> Void)?
 
     var profile: Profile { preferences.profiles.first { $0.id == preferences.selected } ?? preferences.profiles[0] }
+    var shortcutMode: ShortcutMode { preferences.effectiveShortcutMode }
+    var sharedGame: SharedGame? { preferences.sharedGame }
     private var editingProfile = false
     private var timers = TimerCore()
     private var timer: Timer?
     private let keys = GlobalKeys()
     private let sharedKeyboard = SharedKeyboard()
-    private var sharedEnabled = false
     private var chooseGameTask: Task<Void, Never>?
     private let alerts = VoiceAlerts()
     private let clock = { ProcessInfo.processInfo.systemUptime }
@@ -34,7 +34,7 @@ final class Session: ObservableObject {
 
     func begin() {
         update()
-        if preferences.globalKeys { setKeys(true) }
+        refreshKeys()
         let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }
         }
@@ -81,7 +81,7 @@ final class Session: ObservableObject {
 
     func resetAll() {
         resetTimers()
-        if preferences.globalKeys, !editingProfile, !unavailableKeys.isEmpty {
+        if shortcutMode == .exclusive, preferences.shortcutsRequested, !editingProfile, !unavailableKeys.isEmpty {
             updateKeyStatus(keys.retryUnavailable())
         }
     }
@@ -108,14 +108,24 @@ final class Session: ObservableObject {
     }
 
     func setKeys(_ enabled: Bool) {
-        if sharedGame == nil { preferences.globalKeys = enabled }
-        else { sharedEnabled = enabled }
+        if enabled, shortcutMode == .shared, sharedGame == nil {
+            chooseSharedGame()
+            return
+        }
+        preferences.shortcutMode = shortcutMode
+        preferences.globalKeys = enabled
         refreshKeys()
         save()
     }
 
     func chooseSharedGame() {
         guard gameSelectionCountdown == nil else { return }
+        if shortcutMode == .exclusive {
+            preferences.shortcutMode = .shared
+            preferences.globalKeys = false
+            refreshKeys()
+            save()
+        }
         guard CGPreflightListenEventAccess() || CGRequestListenEventAccess() else {
             showInputMonitoringNotice()
             return
@@ -136,24 +146,24 @@ final class Session: ObservableObject {
     private func finishChoosingGame() {
         gameSelectionCountdown = nil
         chooseGameTask = nil
-        guard let game = SharedKeyboard.Game(NSWorkspace.shared.frontmostApplication) else {
+        guard let game = SharedGame.foreground() else {
             refreshKeys()
             notice = "找不到前景遊戲視窗。請重新選擇。"
             return
         }
-        sharedGame = game
-        sharedEnabled = true
-        preferences.globalKeys = false
+        preferences.sharedGame = game
+        preferences.shortcutMode = .shared
+        preferences.globalKeys = true
         refreshKeys()
         save()
     }
 
     func useExclusiveKeys() {
-        guard gameSelectionCountdown == nil, sharedGame != nil else { return }
-        let enabled = liveKeys
-        sharedGame = nil
-        sharedEnabled = false
-        setKeys(enabled)
+        guard gameSelectionCountdown == nil, shortcutMode != .exclusive else { return }
+        preferences.shortcutMode = .exclusive
+        preferences.globalKeys = false
+        refreshKeys()
+        save()
     }
 
     private func showInputMonitoringNotice() {
@@ -174,10 +184,10 @@ final class Session: ObservableObject {
             liveKeys = false
             return
         }
-        if let game = sharedGame {
+        if shortcutMode == .shared {
             keys.disable()
             liveKeys = false
-            guard sharedEnabled else { return }
+            guard preferences.shortcutsRequested, let game = sharedGame else { return }
             let gameKeys = Set(profile.skills.map(\.key) + [ShortcutKey.pause, ShortcutKey.reset])
             switch sharedKeyboard.start(game: game, keys: gameKeys, action: { [weak self] in self?.handleKey($0) },
                                         onDisabled: { [weak self] in
@@ -190,7 +200,7 @@ final class Session: ObservableObject {
             }
             return
         }
-        guard preferences.globalKeys else {
+        guard preferences.shortcutsRequested else {
             keys.disable()
             liveKeys = false
             return

@@ -81,9 +81,20 @@ struct Dashboard: View {
 
     private var keyStatus: String {
         if let count = session.gameSelectionCountdown { return "請切到遊戲視窗 · \(count) 秒" }
-        if session.sharedGame != nil { return session.liveKeys ? "共用按鍵已啟用" : "共用按鍵已停用" }
+        if session.shortcutMode == .shared {
+            if session.sharedGame == nil { return "共用按鍵尚未選擇遊戲" }
+            return session.liveKeys ? "共用按鍵已啟用" : "共用按鍵已停用"
+        }
         guard session.liveKeys else { return "遊戲快捷鍵未啟用" }
         return session.unavailableKeys.isEmpty ? "遊戲快捷鍵已啟用" : "部分遊戲快捷鍵已啟用"
+    }
+
+    private var keyButtonTitle: String {
+        if session.shortcutMode == .shared {
+            if session.sharedGame == nil { return "共用按鍵：選擇遊戲" }
+            return session.liveKeys ? "停用共用按鍵" : "啟用共用按鍵"
+        }
+        return session.liveKeys ? "停用專用快捷鍵" : "啟用專用快捷鍵"
     }
 
     private var sidebar: some View {
@@ -92,21 +103,21 @@ struct Dashboard: View {
                 Circle().fill(session.liveKeys ? Theme.accent : Theme.muted).frame(width: 6, height: 6)
                 Text(keyStatus).font(.system(size: 13, weight: .semibold))
             }
-            Button(session.liveKeys ? "停用遊戲快捷鍵" : "啟用遊戲快捷鍵") {
+            Button(keyButtonTitle) {
                 session.setKeys(!session.liveKeys)
             }.buttonStyle(CommandButton())
                 .disabled(session.gameSelectionCountdown != nil)
             Menu {
                 Button("共用按鍵：選擇遊戲") { session.chooseSharedGame() }
-                Button("專用快捷鍵") { session.useExclusiveKeys() }.disabled(session.sharedGame == nil)
+                Button("專用快捷鍵（會占用按鍵）") { session.useExclusiveKeys() }.disabled(session.shortcutMode == .exclusive)
             } label: {
                 Label("快捷鍵模式", systemImage: "keyboard")
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
             .disabled(session.gameSelectionCountdown != nil)
-            if let game = session.sharedGame {
-                Text("遊戲：\(game.name)")
+            if session.shortcutMode == .shared {
+                Text(session.sharedGame.map { "遊戲：\($0.name)" } ?? "遊戲與計時器可使用同一顆按鍵。")
                     .font(.system(size: 11)).foregroundStyle(Theme.muted)
             } else if session.unavailableKeys.isEmpty {
                 Text("啟用期間，本程式會使用目前設定檔的技能鍵、F10 和 F11。")
